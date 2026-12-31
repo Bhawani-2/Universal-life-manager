@@ -2,13 +2,13 @@
   "name": "UNIVERSAL LIFE MANAGER",
   "short_name": "ULM",
   "description": "Your Time. Your Money. Your Life. All Under Control. 100% Offline-First Personal Manager.",
-  "start_url": "./UNIVERSAL_LIFE_MANAGER_FINAL_v3.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f1f5f9",
   "theme_color": "#4f46e5",
   "icons": [
     {
-      "src": "49955.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
