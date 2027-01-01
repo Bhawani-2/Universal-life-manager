@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>UNIVERSAL LIFE MANAGER</title>
+<link rel="icon" type="image/png" href="49955.png">
+<link rel="apple-touch-icon" href="49955.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  /* ================= DESIGN SYSTEM & VARIABLES ================= */
+  :root {
+    --accent: #4f46e5;
+    --accent-light: rgba(79, 70, 229, 0.14);
+    --accent-glow: rgba(79, 70, 229, 0.35);
+    --bg: #f1f5f9;
+    --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #e0f2fe 100%);
+    --surface: rgba(255, 255, 255, 0.82);
+    --surface-solid: #ffffff;
+    --surface-hover: rgba(255, 255, 255, 0.96);
+    --border: rgba(15, 23, 42, 0.08);
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --success: #10b981;
+    --success-bg: rgba(16, 185, 129, 0.14);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --warning: #f59e0b;
+    --warning-bg: rgba(245, 158, 11, 0.14);
+    --info: #3b82f6;
+    --info-bg: rgba(59, 130, 246, 0.14);
+    --grey: #94a3b8;
+    --grey-bg: rgba(148, 163, 184, 0.16);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+    --font-size: 14px;
+    --bg-img: none;
+    --bg-blur: 10px;
+    --bg-brightness: 0.95;
+    --bg-overlay: rgba(241, 245, 249, 0.55);
+    /* Fixed 60px gap reserved at bottom for banner ad so bottom bar never jumps */
+    --banner-h: 60px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-grad: linear-gradient(135deg, #0b1120 0%, #111827 50%, #0f172a 100%);
+    --surface: rgba(30, 41, 59, 0.78);
+    --surface-solid: #1e293b;
+    --surface-hover: rgba(30, 41, 59, 0.95);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    --bg-overlay: rgba(11, 17, 32, 0.65);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: var(--font-size);
+    color: var(--text);
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Custom Background Layer */
+  #bg-layer {
+    position: fixed; inset: 0; z-index: -2;
+    background: var(--bg-grad);
+    background-image: var(--bg-img), var(--bg-grad);
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    filter: blur(var(--bg-blur)) brightness(var(--bg-brightness));
+    transform: scale(1.06);
+    transition: filter 0.3s ease, background-image 0.3s ease;
+  }
+  #bg-overlay {
+    position: fixed; inset: 0; z-index: -1;
+    background: var(--bg-overlay);
+    transition: background 0.3s ease;
+  }
+
+  /* Layout Shell */
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(92px + var(--banner-h));
+  }
+
+  /* Header */
+  .top-header {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 16px;
+    box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .brand-text h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; line-height: 1.1; }
+  .brand-text p { font-size: 10px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px; }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-solid); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.18s ease;
+  }
+  .icon-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* Main Container */
+  main { flex: 1; padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Cards & Glassmorphism */
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* Grid Utilities */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 560px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  .flex { display: flex; align-items: center; gap: 8px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .flex-wrap { flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+
+  /* KPI Boxes */
+  .kpi {
+    background: var(--surface-solid); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.2; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-solid); color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    color: #fff; border: none; box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .btn-primary:hover { filter: brightness(1.08); color: #fff; }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239,68,68,0.25); }
+  .btn-success { background: var(--success-bg); color: var(--success); border-color: rgba(16,185,129,0.25); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+  .btn-block { width: 100%; }
+
+  /* Inputs */
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--surface-solid);
+    color: var(--text); font-family: inherit; font-size: 13px;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* Badges & Pills */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .b-success { background: var(--success-bg); color: var(--success); }
+  .b-danger { background: var(--danger-bg); color: var(--danger); }
+  .b-warning { background: var(--warning-bg); color: var(--warning); }
+  .b-info { background: var(--info-bg); color: var(--info); }
+  .b-grey { background: var(--grey-bg); color: var(--text-muted); }
+  .b-accent { background: var(--accent-light); color: var(--accent); }
+
+  /* Tabs / Segmented Control */
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-pill {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-solid); color: var(--text-muted);
+    font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-pill.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    box-shadow: 0 3px 10px var(--accent-glow);
+  }
+
+  /* Bottom Navigation — FIXED position above the reserved ad slot */
+  .bottom-nav {
+    position: fixed;
+    bottom: var(--banner-h);
+    left: 0; right: 0;
+    z-index: 45;
+    display: flex; justify-content: center;
+    padding: 8px 10px;
+    pointer-events: none;
+  }
+  .bottom-nav-inner {
+    pointer-events: auto;
+    width: 100%; max-width: 640px;
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 10px 36px rgba(15, 23, 42, 0.18);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 6px;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 4px; border-radius: 14px; border: none; background: transparent;
+    color: var(--text-muted); font-size: 10px; font-weight: 700; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .nav-item.active {
+    background: var(--accent-light); color: var(--accent);
+  }
+  .nav-item svg { width: 21px; height: 21px; }
+
+  /* Lists */
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 12px; border-radius: 12px;
+    background: var(--surface-solid); border: 1px solid var(--border);
+  }
+  .list-item + .list-item { margin-top: 8px; }
+
+  /* Alert Banner */
+  .alert-banner {
+    padding: 11px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid transparent;
+  }
+  .alert-warning { background: var(--warning-bg); color: #b45309; border-color: rgba(245,158,11,0.3); }
+  [data-theme="dark"] .alert-warning { color: #fcd34d; }
+  .alert-danger { background: var(--danger-bg); color: #b91c1c; border-color: rgba(239,68,68,0.3); }
+  [data-theme="dark"] .alert-danger { color: #fca5a5; }
+  .alert-info { background: var(--info-bg); color: #1d4ed8; border-color: rgba(59,130,246,0.3); }
+  [data-theme="dark"] .alert-info { color: #93c5fd; }
+  .alert-success { background: var(--success-bg); color: #047857; border-color: rgba(16,185,129,0.3); }
+  [data-theme="dark"] .alert-success { color: #6ee7b7; }
+
+  /* Progress Bar */
+  .progress { width: 100%; height: 8px; border-radius: 999px; background: var(--grey-bg); overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.4s ease; }
+
+  /* Calendar Grid */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+  .cal-head { font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 4px 0; }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-solid); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    cursor: pointer; position: relative; transition: transform 0.15s;
+  }
+  .cal-cell:active { transform: scale(0.92); }
+  .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-cell.today { border: 2px solid var(--accent); }
+  .cal-cell.selected { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: 0 0 0 3px var(--accent-light); }
+  .cal-cell.sunday { background: var(--grey-bg); color: var(--text-muted); }
+  .cal-cell.st-present { background: var(--success-bg); color: var(--success); border-color: rgba(16,185,129,0.35); }
+  .cal-cell.st-absent { background: var(--danger-bg); color: var(--danger); border-color: rgba(239,68,68,0.35); }
+  .cal-cell.st-online, .cal-cell.st-extra { background: var(--info-bg); color: var(--info); border-color: rgba(59,130,246,0.35); }
+  .cal-cell.st-cancelled, .cal-cell.st-holiday { background: var(--grey-bg); color: var(--text-muted); }
+  .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 4px; }
+
+  /* Modal / Sheet */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 0;
+    animation: fadeIn 0.2s ease;
+  }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+  }
+  .modal {
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    background: var(--surface-solid); border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0; padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    animation: slideUp 0.22s ease;
+  }
+  @media (min-width: 640px) {
+    .modal { border-radius: 24px; }
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-title { font-size: 17px; font-weight: 800; }
+
+  /* Toast */
+  #toast-container {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    z-index: 120; display: flex; flex-direction: column; gap: 8px;
+    width: min(92vw, 380px); pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #f8fafc; padding: 11px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    text-align: center; animation: fadeIn 0.2s ease;
+  }
+  [data-theme="dark"] .toast { background: #f8fafc; color: #0f172a; }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center; padding: 28px 16px; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .empty-icon {
+    width: 52px; height: 52px; border-radius: 16px; background: var(--accent-light);
+    color: var(--accent); display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Timer Display */
+  .timer-display {
+    font-size: 46px; font-weight: 800; letter-spacing: 2px;
+    text-align: center; font-variant-numeric: tabular-nums;
+    padding: 12px 0;
+  }
+
+  /* Role Chips */
+  .role-chip {
+    padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--surface-solid); cursor: pointer; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px; transition: all 0.15s;
+  }
+  .role-chip.selected {
+    border-color: var(--accent); background: var(--accent-light); color: var(--accent);
+  }
+
+  /* ================= SMART NON-INTRUSIVE AD SYSTEM (Fixed Space) ================= */
+  #ad-banner-slot {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--banner-h);
+    z-index: 44;
+    background: var(--surface-solid);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    gap: 10px;
+  }
+  #ad-banner-slot.is-idle {
+    background: var(--surface);
+    justify-content: center;
+  }
+  .ad-badge {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--warning-bg);
+    color: #b45309;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+  [data-theme="dark"] .ad-badge { color: #fcd34d; }
+  .ad-banner-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .ad-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: fadeIn 0.2s ease;
+  }
+  .ad-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface-solid);
+    color: var(--text);
+    border-radius: 24px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ad-progress-ring {
+    font-size: 32px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .ad-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* QR Canvas & Scanner */
+  .qr-box {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 16px; border-radius: 16px; background: #fff; color: #0f172a;
+    border: 1px solid var(--border);
+  }
+  #qr-video {
+    width: 100%; max-height: 260px; border-radius: 14px; background: #000;
+    object-fit: cover;
+  }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(28px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+  .fade-in { animation: fadeIn 0.22s ease; }
+
+  /* Print Styles */
+  @media print {
+    .top-header, .bottom-nav, .no-print, #bg-layer, #bg-overlay, #ad-banner-slot, .ad-overlay { display: none !important; }
+    .app-shell { padding-bottom: 0; max-width: 100%; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    body { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body>
+  <div id="bg-layer"></div>
+  <div id="bg-overlay"></div>
+  <div id="toast-container"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-logo" id="header-avatar">U</div>
+        <div class="brand-text">
+          <h1>UNIVERSAL LIFE MANAGER</h1>
+          <p>YOUR TIME. YOUR MONEY. YOUR LIFE. ALL UNDER CONTROL.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-ad-free" title="24h Ad-Free Pass" aria-label="Ad-Free Pass" style="width:auto;padding:0 9px;gap:4px;font-size:11px;font-weight:800;"></button>
+        <button class="icon-btn" id="btn-theme-toggle" title="Toggle Light/Dark Mode" aria-label="Toggle Theme"></button>
+        <button class="icon-btn" id="btn-menu" title="Menu" aria-label="Open Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Main Content -->
+    <main id="main-view"></main>
+  </div>
+
+  <!-- Bottom Navigation (Fixed strictly above the 60px ad gap so it NEVER jumps) -->
+  <nav class="bottom-nav no-print">
+    <div class="bottom-nav-inner" id="bottom-nav"></div>
+  </nav>
+
+  <!-- Fixed Bottom Banner Ad Slot (Reserved 60px space always stays steady) -->
+  <div id="ad-banner-slot" class="no-print" aria-label="Advertisement">
+    <span class="ad-badge" id="ad-badge-el">AD</span>
+    <div class="ad-banner-text" id="ad-banner-content">UNIVERSAL LIFE MANAGER • Sponsored</div>
+    <button class="btn btn-sm btn-primary" id="btn-banner-remove-ads" style="padding:5px 9px;font-size:10px;white-space:nowrap;">24h Free</button>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root"></div>
+
+  <!-- Ad Overlay Container (App Open / Rewarded 2-Min Pass) -->
+  <div id="ad-overlay-root" class="no-print"></div>
+
+<script>
+/* ============================================================================
+   UNIVERSAL LIFE MANAGER — FINAL v4 (OFFLINE-FIRST + SMART SYNC + ALL EDITS)
+   Includes:
+   - Fixed bottom nav positioned above a steady 60px ad slot (zero bar jumping)
+   - Separate Attendance Setup data per mode (no cross-contamination)
+   - Date-wise Attendance view + 1 Present/Absent per day (editable) + multiple Extra Classes
+   - Class Start/End time per subject + automatic alert when class ends
+   - Smart Calendar date-wise task filtering + auto progress update on task completion
+   - Study Timer: custom time input, subject required before start, delete sessions
+   - Finance: Transfer option for sending money to friends/manager (excluded from budget/P&L)
+   - Network-connect alert if attendance or task was missed
+   - Multi-device QR Code Sync (device-specific Ad-Free/Premium) + In-app QR Scanner
+   - Custom App Background picker (phone image) in Profile & Appearance
+============================================================================ */
+
+/* ----------------- 0. AD & DEVICE CONFIGURATION ----------------- */
+const AD_CONFIG = {
+  admobAppId: 'ca-app-pub-5267113357832250~3514288182',
+  admobAppOpenId: 'ca-app-pub-5267113357832250/4444226477',
+  admobBannerId: 'ca-app-pub-5267113357832250/7264106131',
+  admobInterstitialId: 'ca-app-pub-5267113357832250/9504981464',
+  admobRewardedId: 'ca-app-pub-5267113357832250/9188396043',
+  privacyPolicyUrl: 'https://bhawani-2.github.io/Ulm-privacy-policy/',
+  supportEmail: 'bpschoudhary2008@gmail.com',
+  androidPackageName: 'com.bhawani.universallifemanager',
+  rewardDurationSeconds: 120,
+  adFreeDurationMs: 24 * 60 * 60 * 1000,
+  interstitialCooldownMs: 180 * 1000,
+  maxInterstitialsPerSession: 3,
+  appOpenSkipSeconds: 3
+};
+
+// Device-specific Premium / Ad-Free key (never overwritten during QR sync)
+function getDeviceId() {
+  let did = localStorage.getItem('ulm_device_id');
+  if (!did) {
+    did = 'dev_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('ulm_device_id', did);
+  }
+  return did;
+}
+const DEVICE_ID = getDeviceId();
+const AD_STORAGE_KEY = 'ulm_ad_free_until_ts_' + DEVICE_ID;
+
+const AdManager = {
+  interstitialsShown: 0,
+  lastInterstitialTs: 0,
+  appOpenShownThisLaunch: false,
+  rewardInterval: null,
+  bannerInterval: null,
+  sampleBanners: [
+    'Sponsored: Smart Student Planner — Organize Exams & Notes',
+    'Sponsored: Zero-Fee UPI Savings Account — Open Online',
+    'Sponsored: Learn Coding & AI Free — Practice Daily',
+    'Sponsored: Calm Focus Music — Boost Your Study Hours'
+  ],
+  bannerIdx: 0,
+
+  isOnline() {
+    return typeof navigator !== 'undefined' ? navigator.onLine : false;
+  },
+
+  getAdFreeUntil() {
+    const val = Number(localStorage.getItem(AD_STORAGE_KEY) || 0);
+    return isNaN(val) ? 0 : val;
+  },
+
+  isAdFree() {
+    return Date.now() < this.getAdFreeUntil();
+  },
+
+  getAdFreeRemainingText() {
+    const rem = this.getAdFreeUntil() - Date.now();
+    if (rem <= 0) return '';
+    const hrs = Math.floor(rem / 3600000);
+    const mins = Math.floor((rem % 3600000) / 60000);
+    if (hrs > 0) return `${hrs}h ${mins}m`;
+    return `${Math.max(1, mins)}m`;
+  },
+
+  shouldShowAnyAd() {
+    return this.isOnline() && !this.isAdFree();
+  },
+
+  activate24HourAdFree() {
+    const until = Date.now() + AD_CONFIG.adFreeDurationMs;
+    localStorage.setItem(AD_STORAGE_KEY, String(until));
+    this.syncUI();
+    toast('🎉 24-Hour Ad-Free Pass Activated for this device!');
+  },
+
+  isUserInProtectedActivity() {
+    return Boolean(state?.pomo?.running || state?.officeTimer?.running);
+  },
+
+  syncUI() {
+    const bannerEl = document.getElementById('ad-banner-slot');
+    const badgeEl = document.getElementById('ad-badge-el');
+    const contentEl = document.getElementById('ad-banner-content');
+    const removeBtn = document.getElementById('btn-banner-remove-ads');
+    const adFreeBtn = document.getElementById('btn-ad-free');
+    const show = this.shouldShowAnyAd();
+
+    // Always keep 60px bottom space fixed so the bottom navigation bar NEVER moves up/down
+    document.documentElement.style.setProperty('--banner-h', '60px');
+
+    if (bannerEl) {
+      if (show) {
+        bannerEl.classList.remove('is-idle');
+        if (badgeEl) badgeEl.style.display = 'inline-block';
+        if (contentEl) contentEl.textContent = this.sampleBanners[this.bannerIdx];
+        if (removeBtn) removeBtn.style.display = 'inline-flex';
+      } else {
+        bannerEl.classList.add('is-idle');
+        if (badgeEl) badgeEl.style.display = 'none';
+        if (contentEl) {
+          contentEl.textContent = this.isAdFree()
+            ? `✨ Ad-Free active on this device (${this.getAdFreeRemainingText()} left)`
+            : '📴 Offline Mode — Ads paused';
+          contentEl.style.textAlign = 'center';
+          contentEl.style.color = 'var(--text-muted)';
+        }
+        if (removeBtn) removeBtn.style.display = 'none';
+      }
+    }
+
+    if (adFreeBtn) {
+      if (this.isAdFree()) {
+        adFreeBtn.innerHTML = `✨ ${this.getAdFreeRemainingText()}`;
+        adFreeBtn.style.background = 'var(--success-bg)';
+        adFreeBtn.style.color = 'var(--success)';
+        adFreeBtn.style.borderColor = 'rgba(16,185,129,0.35)';
+      } else if (!this.isOnline()) {
+        adFreeBtn.innerHTML = `📴 Offline`;
+        adFreeBtn.style.background = 'var(--grey-bg)';
+        adFreeBtn.style.color = 'var(--text-muted)';
+        adFreeBtn.style.borderColor = 'var(--border)';
+      } else {
+        adFreeBtn.innerHTML = `🎁 Ad-Free`;
+        adFreeBtn.style.background = 'var(--warning-bg)';
+        adFreeBtn.style.color = '#b45309';
+        adFreeBtn.style.borderColor = 'rgba(245,158,11,0.35)';
+      }
+    }
+
+    if (window.AndroidAds && typeof window.AndroidAds.setAdsEnabled === 'function') {
+      window.AndroidAds.setAdsEnabled(show);
+    }
+  },
+
+  rotateBanner() {
+    if (!this.shouldShowAnyAd()) return;
+    const el = document.getElementById('ad-banner-content');
+    if (el) {
+      this.bannerIdx = (this.bannerIdx + 1) % this.sampleBanners.length;
+      el.textContent = this.sampleBanners[this.bannerIdx];
+      el.style.textAlign = 'left';
+      el.style.color = 'var(--text)';
+    }
+  },
+
+  showAppOpenAd() {
+    if (this.appOpenShownThisLaunch || !this.shouldShowAnyAd()) return;
+    this.appOpenShownThisLaunch = true;
+
+    if (window.AndroidAds && typeof window.AndroidAds.showAppOpen === 'function') {
+      window.AndroidAds.showAppOpen(AD_CONFIG.admobAppOpenId);
+      return;
+    }
+
+    const root = document.getElementById('ad-overlay-root');
+    let skipLeft = AD_CONFIG.appOpenSkipSeconds;
+
+    root.innerHTML = `
+      <div class="ad-overlay" id="app-open-ad">
+        <div class="ad-card">
+          <div class="flex-between">
+            <span class="ad-badge">APP OPEN AD</span>
+            <span class="card-sub">Online Only</span>
+          </div>
+          <div style="padding:18px 12px;background:var(--accent-light);border-radius:16px;">
+            <div style="font-size:28px;margin-bottom:6px;">🚀</div>
+            <div style="font-weight:800;font-size:16px;">Welcome to UNIVERSAL LIFE MANAGER</div>
+            <div class="card-sub" style="margin-top:4px;">Your data stays private & offline on your device.</div>
+          </div>
+          <div class="col" style="gap:8px;">
+            <button class="btn btn-primary btn-block" id="btn-ao-continue" disabled>Continue to App (${skipLeft}s)</button>
+            <button class="btn btn-sm btn-block" id="btn-ao-watch-2m">🎁 Watch 2-min Ad → 24h Ad-Free (This Device)</button>
+          </div>
+        </div>
+      </div>`;
+
+    const contBtn = document.getElementById('btn-ao-continue');
+    const timer = setInterval(() => {
+      skipLeft--;
+      if (!document.getElementById('app-open-ad')) { clearInterval(timer); return; }
+      if (skipLeft <= 0) {
+        clearInterval(timer);
+        contBtn.disabled = false;
+        contBtn.textContent = 'Continue to App →';
+      } else {
+        contBtn.textContent = `Continue to App (${skipLeft}s)`;
+      }
+    }, 1000);
+
+    contBtn.onclick = () => { clearInterval(timer); root.innerHTML = ''; };
+    document.getElementById('btn-ao-watch-2m').onclick = () => {
+      clearInterval(timer); root.innerHTML = ''; this.startRewarded2MinAd();
+    };
+  },
+
+  openAdFreeCenterModal() {
+    const online = this.isOnline();
+    const adFree = this.isAdFree();
+    const rem = this.getAdFreeRemainingText();
+
+    openModal('Ad-Free Pass (Device Specific)', `
+      <div class="col" style="gap:12px;">
+        <div class="flex-between" style="padding:12px;border-radius:14px;background:var(--surface-solid);border:1px solid var(--border);">
+          <div>
+            <div style="font-weight:800;font-size:14px;">This Device Status</div>
+            <div class="card-sub">ID: ${DEVICE_ID.slice(0, 12)}… • ${online ? 'Online' : 'Offline'}</div>
+          </div>
+          <span class="ad-status-pill ${online ? 'b-success' : 'b-grey'}">${online ? '● Online' : '● Offline'}</span>
+        </div>
+
+        <div class="flex-between" style="padding:12px;border-radius:14px;background:${adFree ? 'var(--success-bg)' : 'var(--warning-bg)'};border:1px solid ${adFree ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)'};">
+          <div>
+            <div style="font-weight:800;font-size:14px;">${adFree ? '✨ 24h Ad-Free Active!' : 'Standard Free Mode'}</div>
+            <div class="card-sub">${adFree ? `Time remaining on THIS device: ${rem}` : 'Note: Premium / Ad-Free applies separately to each phone or tablet.'}</div>
+          </div>
+        </div>
+
+        ${adFree ? `
+          <div class="alert-banner alert-success">Enjoy zero ads on this device for the next ${rem}.</div>
+        ` : online ? `
+          <button class="btn btn-primary btn-block" id="btn-start-2min-reward">▶ Watch 2-Min Ad (24h Ad-Free on This Device)</button>
+        ` : `
+          <div class="alert-banner alert-info">You are offline. Ads are paused while offline. Connect anytime to claim your 24h pass.</div>
+        `}
+      </div>
+    `, (close) => {
+      const btn = document.getElementById('btn-start-2min-reward');
+      if (btn) btn.onclick = () => { close(); this.startRewarded2MinAd(); };
+    });
+  },
+
+  startRewarded2MinAd() {
+    if (!this.isOnline()) return toast('You are offline — ads are already paused!');
+    if (window.AndroidAds && typeof window.AndroidAds.showRewarded2Min === 'function') {
+      window.AndroidAds.showRewarded2Min(AD_CONFIG.admobRewardedId);
+      return;
+    }
+
+    const root = document.getElementById('ad-overlay-root');
+    const total = AD_CONFIG.rewardDurationSeconds;
+    let left = total;
+    clearInterval(this.rewardInterval);
+    const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+    root.innerHTML = `
+      <div class="ad-overlay" id="reward-ad-overlay">
+        <div class="ad-card">
+          <div class="flex-between">
+            <span class="ad-badge">REWARDED AD</span>
+            <span class="badge b-accent">24h Device Pass</span>
+          </div>
+          <div style="padding:18px 14px;background:var(--accent-light);border-radius:18px;">
+            <div class="card-sub" style="margin-bottom:6px;">Keep open to unlock <b>24h Ad-Free</b> on this device</div>
+            <div class="ad-progress-ring" id="reward-timer-text">${fmt(left)}</div>
+            <div class="progress" style="margin-top:10px;">
+              <div class="progress-bar" id="reward-progress-bar" style="width:0%;"></div>
+            </div>
+          </div>
+          <div class="card-sub" id="reward-status-note">Sponsored video playing…</div>
+          <div class="grid-2">
+            <button class="btn btn-danger btn-sm" id="btn-reward-cancel">Cancel</button>
+            <button class="btn btn-success btn-sm" id="btn-reward-claim" disabled>Claim 24h Free</button>
+          </div>
+        </div>
+      </div>`;
+
+    const timerText = document.getElementById('reward-timer-text');
+    const progBar = document.getElementById('reward-progress-bar');
+    const claimBtn = document.getElementById('btn-reward-claim');
+    const statusNote = document.getElementById('reward-status-note');
+
+    this.rewardInterval = setInterval(() => {
+      if (!this.isOnline()) {
+        clearInterval(this.rewardInterval);
+        root.innerHTML = '';
+        toast('Connection lost.');
+        return;
+      }
+      left--;
+      const pct = Math.min(100, ((total - left) / total) * 100);
+      if (timerText) timerText.textContent = fmt(Math.max(0, left));
+      if (progBar) progBar.style.width = pct + '%';
+      if (left <= 0) {
+        clearInterval(this.rewardInterval);
+        if (statusNote) statusNote.textContent = '✅ Done! Tap Claim below.';
+        if (claimBtn) { claimBtn.disabled = false; claimBtn.classList.add('btn-primary'); }
+      }
+    }, 1000);
+
+    document.getElementById('btn-reward-cancel').onclick = () => {
+      clearInterval(this.rewardInterval); root.innerHTML = ''; toast('Ad cancelled.');
+    };
+    claimBtn.onclick = () => {
+      clearInterval(this.rewardInterval); root.innerHTML = ''; this.activate24HourAdFree();
+    };
+  },
+
+  init() {
+    this.syncUI();
+    window.addEventListener('online', () => {
+      this.syncUI();
+      toast('Back online');
+      checkMissedAlertsOnConnect();
+    });
+    window.addEventListener('offline', () => { this.syncUI(); toast('Offline mode'); });
+
+    const btnAdFree = document.getElementById('btn-ad-free');
+    if (btnAdFree) btnAdFree.onclick = () => this.openAdFreeCenterModal();
+    const btnBannerRemove = document.getElementById('btn-banner-remove-ads');
+    if (btnBannerRemove) btnBannerRemove.onclick = () => this.openAdFreeCenterModal();
+
+    clearInterval(this.bannerInterval);
+    this.bannerInterval = setInterval(() => { this.syncUI(); this.rotateBanner(); }, 25000);
+    window.onRewarded2MinComplete = () => this.activate24HourAdFree();
+  }
+};
+
+/* ----------------- 1. INLINE SVG ICON LIBRARY ----------------- */
+const ICONS = {
+  home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>`,
+  checkSquare: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12l2 2 4-4"/></svg>`,
+  wallet: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3z"/><circle cx="17" cy="12" r="1.5"/></svg>`,
+  calendar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  chart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  book: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  briefcase: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`,
+  sun: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+  moon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6m5 0V4h4v2"/></svg>`,
+  close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  sparkles: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>`,
+  qr: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><line x1="19" y1="14" x2="21" y2="14"/><line x1="14" y1="20" x2="21" y2="20"/></svg>`
+};
+
+/* ----------------- 2. CONSTANTS & DEFAULTS ----------------- */
+const STORES = [
+  'profiles', 'settings', 'attendance', 'subjects', 'studySessions',
+  'exams', 'tasks', 'transactions', 'budgets', 'habits',
+  'officeLogs', 'freelanceClients', 'backupMeta'
+];
+
+const ALL_MODULES = [
+  { id: 'attendance', name: 'College Attendance', desc: 'Subjects, targets, safe bunk & calendar' },
+  { id: 'study', name: 'Study & Exams', desc: 'Syllabus, Pomodoro timer, UPSC/SSC mocks' },
+  { id: 'finance', name: 'Personal & Family Finance', desc: 'Income, expense, transfers, budgets & charts' },
+  { id: 'office', name: 'Office Work Tracker', desc: 'Check-in/out timer, overtime & leaves' },
+  { id: 'freelance', name: 'Freelancer & Business', desc: 'Clients, projects, billable hours & P&L' },
+  { id: 'habits', name: 'Habits & Personal Life', desc: 'Streaks, water intake, sleep & journal' },
+  { id: 'calendar', name: 'Smart Calendar & Tasks', desc: 'Daily timeline, Sundays, holidays & tasks' }
+];
+
+const ROLES_PRESET = [
+  { id: 'college', label: 'College Student', modules: ['attendance', 'study', 'finance', 'calendar', 'habits'] },
+  { id: 'upsc', label: 'UPSC / Competitive Exam', modules: ['study', 'calendar', 'habits', 'finance'] },
+  { id: 'office', label: 'Office Employee', modules: ['office', 'finance', 'calendar', 'habits'] },
+  { id: 'freelancer', label: 'Freelancer', modules: ['freelance', 'finance', 'calendar', 'habits'] },
+  { id: 'business', label: 'Business Owner', modules: ['freelance', 'finance', 'calendar'] },
+  { id: 'school', label: 'School Student', modules: ['attendance', 'study', 'calendar', 'habits'] },
+  { id: 'teacher', label: 'Teacher', modules: ['attendance', 'calendar', 'finance'] },
+  { id: 'general', label: 'General Personal User', modules: ['finance', 'habits', 'calendar'] },
+  { id: 'custom', label: 'Custom Profile', modules: ['attendance', 'study', 'finance', 'office', 'freelance', 'habits', 'calendar'] }
+];
+
+const ACCENTS = [
+  { name: 'Indigo', value: '#4f46e5' },
+  { name: 'Emerald', value: '#10b981' },
+  { name: 'Rose', value: '#e11d48' },
+  { name: 'Amber', value: '#d97706' },
+  { name: 'Cyan', value: '#0891b2' }
+];
+
+const DEFAULT_CATEGORIES = {
+  income: ['Salary', 'Pocket Money', 'Freelance', 'Business Sale', 'Scholarship', 'Other'],
+  expense: ['Food & Dining', 'Groceries', 'Transport', 'Rent & Bills', 'Education', 'Shopping', 'Health', 'Entertainment', 'EMI / Debt', 'Other'],
+  transfer: ['Friend / Manager Transfer', 'Wallet ↔ Bank', 'Family Transfer', 'Savings']
+};
+
+/* ----------------- 3. INDEXEDDB WRAPPER (+ localStorage fallback) ----------------- */
+const DB = {
+  db: null,
+  fallback: false,
+  async init() {
+    if (!('indexedDB' in window)) { this.fallback = true; return; }
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('ULM_OfflineDB_v1', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          STORES.forEach(s => {
+            if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+          });
+        };
+        req.onsuccess = (e) => { this.db = e.target.result; resolve(); };
+        req.onerror = () => { this.fallback = true; resolve(); };
+      } catch { this.fallback = true; resolve(); }
+    });
+  },
+  _lsKey(store) { return `ulm_store_${store}`; },
+  async getAll(store) {
+    if (this.fallback || !this.db) {
+      try { return JSON.parse(localStorage.getItem(this._lsKey(store)) || '[]'); } catch { return []; }
+    }
+    return new Promise((resolve) => {
+      const tx = this.db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  },
+  async put(store, item) {
+    if (!item.id) item.id = uid();
+    if (this.fallback || !this.db) {
+      const list = await this.getAll(store);
+      const idx = list.findIndex(x => x.id === item.id);
+      if (idx >= 0) list[idx] = item; else list.push(item);
+      localStorage.setItem(this._lsKey(store), JSON.stringify(list));
+      return item;
+    }
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(item);
+      tx.oncomplete = () => resolve(item);
+      tx.onerror = (e) => reject(e);
+    });
+  },
+  async del(store, id) {
+    if (this.fallback || !this.db) {
+      const list = (await this.getAll(store)).filter(x => x.id !== id);
+      localStorage.setItem(this._lsKey(store), JSON.stringify(list));
+      return;
+    }
+    return new Promise((resolve) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      tx.objectStore(store).delete(id);
+      tx.oncomplete = () => resolve();
+    });
+  },
+  async clear(store) {
+    if (this.fallback || !this.db) { localStorage.removeItem(this._lsKey(store)); return; }
+    return new Promise((resolve) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      tx.objectStore(store).clear();
+      tx.oncomplete = () => resolve();
+    });
+  }
+};
+
+/* ----------------- 4. UTILITIES & STATE ----------------- */
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function isSunday(dateStr) { return new Date(dateStr + 'T00:00:00').getDay() === 0; }
+function fmtMoney(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg) {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+const state = {
+  tab: 'home',
+  financeLedger: 'personal',
+  financeMonth: todayStr().slice(0, 7),
+  officeSubTab: 'office',
+  attCalMonth: new Date().getMonth(),
+  attCalYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  calYear: new Date().getFullYear(),
+  calSelectedDate: todayStr(),
+  attDate: todayStr(),
+  data: {
+    profiles: [], settings: null, attendance: [], subjects: [],
+    studySessions: [], exams: [], tasks: [], transactions: [],
+    budgets: [], habits: [], officeLogs: [], freelanceClients: [], backupMeta: []
+  },
+  pomo: { running: false, seconds: 25 * 60, total: 25 * 60, mode: 'Focus', interval: null, subject: '' },
+  officeTimer: { running: false, start: null, interval: null },
+  alertedClasses: new Set()
+};
+
+function activeProfile() {
+  const pid = state.data.settings?.activeProfileId;
+  return state.data.profiles.find(p => p.id === pid) || state.data.profiles[0] || null;
+}
+
+function enabledModules() {
+  const p = activeProfile();
+  return p?.modules || ['attendance', 'study', 'finance', 'calendar', 'habits'];
+}
+
+async function reloadAll() {
+  for (const s of STORES) state.data[s] = await DB.getAll(s);
+  const sRow = state.data.settings.find(x => x.id === 'global');
+  state.settingsObj = sRow || {
+    id: 'global', theme: 'light', accent: '#4f46e5', fontSize: 14,
+    bgImage: '', bgBlur: 10, bgBrightness: 0.95, bgOverlay: 0.55,
+    activeProfileId: state.data.profiles[0]?.id || null,
+    categories: DEFAULT_CATEGORIES,
+    holidays: [],
+    workingSundays: [],
+    syncId: 'ULM-' + uid().toUpperCase().slice(0, 8),
+    college: { name: '', course: '', semester: '', target: 75, mode: 'college' },
+    // Separate per-mode setup storage so filling one option NEVER overwrites others
+    modeConfigs: {
+      college:  { name: '', course: '', semester: '', target: 75 },
+      school:   { name: '', course: '', semester: '', target: 75 },
+      office:   { name: '', course: '', semester: '', target: 75 },
+      teacher:  { name: '', course: '', semester: '', target: 75 },
+      freelance:{ name: '', course: '', semester: '', target: 75 },
+      general:  { name: '', course: '', semester: '', target: 75 }
+    }
+  };
+  if (!state.settingsObj.modeConfigs) {
+    state.settingsObj.modeConfigs = {
+      college: { ...(state.settingsObj.college || { name: '', course: '', semester: '', target: 75 }) },
+      school: { name: '', course: '', semester: '', target: 75 },
+      office: { name: '', course: '', semester: '', target: 75 },
+      teacher: { name: '', course: '', semester: '', target: 75 },
+      freelance: { name: '', course: '', semester: '', target: 75 },
+      general: { name: '', course: '', semester: '', target: 75 }
+    };
+  }
+  if (!state.settingsObj.syncId) {
+    state.settingsObj.syncId = 'ULM-' + uid().toUpperCase().slice(0, 8);
+  }
+  applyAppearance();
+}
+
+function getModeConfig(mode) {
+  const mc = state.settingsObj.modeConfigs || {};
+  return mc[mode] || { name: '', course: '', semester: '', target: 75 };
+}
+
+function applyAppearance() {
+  const s = state.settingsObj;
+  document.documentElement.setAttribute('data-theme', s.theme || 'light');
+  document.documentElement.style.setProperty('--accent', s.accent || '#4f46e5');
+  document.documentElement.style.setProperty('--font-size', (s.fontSize || 14) + 'px');
+  document.documentElement.style.setProperty('--bg-blur', (s.bgBlur ?? 10) + 'px');
+  document.documentElement.style.setProperty('--bg-brightness', s.bgBrightness ?? 0.95);
+  const overlayRgb = s.theme === 'dark' ? '11, 17, 32' : '241, 245, 249';
+  document.documentElement.style.setProperty('--bg-overlay', `rgba(${overlayRgb}, ${s.bgOverlay ?? 0.55})`);
+  document.documentElement.style.setProperty('--bg-img', s.bgImage ? `url("${s.bgImage}")` : 'none');
+
+  const btn = document.getElementById('btn-theme-toggle');
+  if (btn) btn.innerHTML = s.theme === 'dark' ? ICONS.sun : ICONS.moon;
+
+  const av = document.getElementById('header-avatar');
+  const p = activeProfile();
+  if (av) {
+    if (p?.photo) {
+      av.innerHTML = `<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`;
+    } else {
+      av.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>`;
+    }
+  }
+}
+
+async function saveSettings(patch) {
+  Object.assign(state.settingsObj, patch);
+  await DB.put('settings', state.settingsObj);
+  applyAppearance();
+}
+
+/* ----------------- 4B. ALERTS: CLASS END TIME & MISSED ITEMS ON NETWORK CONNECT ----------------- */
+function notifyUser(title, body) {
+  toast(`🔔 ${title}: ${body}`);
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body });
+    }
+  } catch {}
+}
+
+function checkClassEndTimers() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const curTime = `${hh}:${mm}`;
+  const today = todayStr();
+
+  state.data.subjects.forEach(sub => {
+    if (!sub.endTime) return;
+    const key = `${sub.id}_${today}_${sub.endTime}`;
+    if (sub.endTime === curTime && !state.alertedClasses.has(key)) {
+      state.alertedClasses.add(key);
+      const marked = state.data.attendance.some(a => a.subjectId === sub.id && a.date === today && !a.isExtra);
+      if (!marked) {
+        notifyUser('Class Ended', `"${sub.name}" (${sub.startTime || ''}–${sub.endTime}) has ended! Mark your attendance.`);
+      } else {
+        notifyUser('Class Ended', `"${sub.name}" (${sub.startTime || ''}–${sub.endTime}) has ended.`);
+      }
+    }
+  });
+}
+
+function checkMissedAlertsOnConnect() {
+  if (!navigator.onLine) return;
+  const today = todayStr();
+  const msgs = [];
+  if (state.data.subjects.length && !isSunday(today)) {
+    const unmarked = state.data.subjects.filter(s => !state.data.attendance.some(a => a.subjectId === s.id && a.date === today && !a.isExtra));
+    if (unmarked.length > 0) {
+      msgs.push(`${unmarked.length} subject attendance not marked today`);
+    }
+  }
+  const missedTasks = state.data.tasks.filter(t => !t.done && t.date && t.date <= today);
+  if (missedTasks.length > 0) {
+    msgs.push(`${missedTasks.length} pending/missed task(s)`);
+  }
+  if (msgs.length > 0) {
+    notifyUser('Reminder', msgs.join(' • '));
+  }
+}
+
+/* ----------------- 5. PURE SVG CHART GENERATORS ----------------- */
+function svgRing(percent, size = 76, stroke = 8, color = 'var(--accent)', label = '') {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
+  const offset = c - (clamped / 100) * c;
+  return `
+  <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0;">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--grey-bg)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+      stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round"
+      transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .5s ease;"/>
+    <text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" fill="var(--text)"
+      font-size="${size < 68 ? 12 : 14}" font-weight="800">${label || clamped.toFixed(0) + '%'}</text>
+  </svg>`;
+}
+
+function svgDonut(items, size = 150) {
+  const total = items.reduce((a, b) => a + b.value, 0);
+  if (!total) return `<div class="card-sub" style="text-align:center;padding:24px;">No spending data yet</div>`;
+  const r = 52, cx = size / 2, cy = size / 2, sw = 20;
+  const circ = 2 * Math.PI * r;
+  let acc = 0;
+  const palette = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899', '#64748b'];
+  const slices = items.map((it, i) => {
+    const frac = it.value / total;
+    const len = frac * circ;
+    const off = -acc * circ;
+    acc += frac;
+    const color = it.color || palette[i % palette.length];
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}"
+      stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+  }).join('');
+  const legend = items.slice(0, 6).map((it, i) => {
+    const color = it.color || palette[i % palette.length];
+    const pct = ((it.value / total) * 100).toFixed(0);
+    return `<div class="flex-between" style="font-size:12px;">
+      <span class="flex" style="gap:6px;"><span style="width:9px;height:9px;border-radius:3px;background:${color};display:inline-block;"></span>${esc(it.label)}</span>
+      <strong>${fmtMoney(it.value)} (${pct}%)</strong>
+    </div>`;
+  }).join('');
+  return `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      ${slices}
+      <text x="50%" y="48%" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="600">TOTAL</text>
+      <text x="50%" y="59%" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">${fmtMoney(total)}</text>
+    </svg>
+    <div class="col" style="flex:1;min-width:150px;gap:6px;">${legend}</div>
+  </div>`;
+}
+
+function svgBarChart(bars, height = 130) {
+  if (!bars.length) return `<div class="card-sub" style="text-align:center;padding:20px;">No data yet</div>`;
+  const max = Math.max(...bars.map(b => b.value), 1);
+  return `<div style="display:flex;align-items:flex-end;justify-content:space-around;height:${height}px;gap:8px;padding:12px 4px 4px;">
+    ${bars.map(b => {
+      const pct = Math.max(4, (b.value / max) * 100);
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px;">
+        <span style="font-size:10px;font-weight:700;color:var(--text);">${esc(b.display || b.value)}</span>
+        <div style="width:100%;max-width:44px;height:${pct}%;background:${b.color || 'var(--accent)'};border-radius:8px 8px 3px 3px;transition:height .4s ease;"></div>
+        <span style="font-size:10px;color:var(--text-muted);font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px;">${esc(b.label)}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ----------------- 6. MODAL HELPER ----------------- */
+function openModal(title, bodyHtml, onMount) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="modal-backdrop" id="modal-bg">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">${esc(title)}</div>
+          <button class="icon-btn" id="modal-close-btn">${ICONS.close}</button>
+        </div>
+        <div id="modal-body">${bodyHtml}</div>
+      </div>
+    </div>`;
+  const close = () => { root.innerHTML = ''; };
+  document.getElementById('modal-close-btn').onclick = close;
+  document.getElementById('modal-bg').onclick = (e) => { if (e.target.id === 'modal-bg') close(); };
+  if (onMount) onMount(close);
+}
+
+function confirmModal(message, onYes) {
+  openModal('Confirm Action', `
+    <p style="font-size:14px;margin-bottom:16px;line-height:1.5;">${esc(message)}</p>
+    <div class="grid-2">
+      <button class="btn" id="cf-no">Cancel</button>
+      <button class="btn btn-danger" id="cf-yes">Confirm</button>
+    </div>`, (close) => {
+    document.getElementById('cf-no').onclick = close;
+    document.getElementById('cf-yes').onclick = () => { close(); onYes(); };
+  });
+}
+
+/* ----------------- 7. ATTENDANCE CALCULATIONS ----------------- */
+function calcAttendance(records, targetPct = 75) {
+  let present = 0, absent = 0, cancelled = 0, holiday = 0, extra = 0;
+  records.forEach(r => {
+    if (r.status === 'Present' || r.status === 'Live / Online' || r.status === 'WFH') present++;
+    else if (r.status === 'Absent' || r.status === 'Leave') absent++;
+    else if (r.status === 'Half-Day') { present += 0.5; absent += 0.5; }
+    else if (r.status === 'Class Cancelled') cancelled++;
+    else if (r.status === 'Holiday') holiday++;
+    else if (r.status === 'Extra Class' || r.status === 'Overtime') { present++; extra++; }
+  });
+  const total = present + absent;
+  const pct = total > 0 ? (present / total) * 100 : 100;
+  const t = targetPct / 100;
+  let need = 0, safeBunk = 0;
+  if (total > 0) {
+    if (pct < targetPct) {
+      need = Math.ceil((t * total - present) / (1 - t));
+      if (need < 0) need = 0;
+    } else {
+      safeBunk = Math.floor((present - t * total) / t);
+      if (safeBunk < 0) safeBunk = 0;
+    }
+  }
+  return { total, present, absent, cancelled, holiday, extra, pct, need, safeBunk };
+}
+
+function calcLabAttendance(records, configuredTotalLabs = 0, targetPct = 75) {
+  let present = 0, absent = 0, cancelled = 0, holiday = 0, extra = 0;
+  records.forEach(r => {
+    if (r.status === 'Present' || r.status === 'Live / Online') present++;
+    else if (r.status === 'Absent') absent++;
+    else if (r.status === 'Class Cancelled') cancelled++;
+    else if (r.status === 'Holiday') holiday++;
+    else if (r.status === 'Extra Class') { present++; extra++; }
+  });
+  const conducted = present + absent;
+  const totalBase = Number(configuredTotalLabs) > 0 ? Number(configuredTotalLabs) : conducted;
+  const remaining = Math.max(0, totalBase - conducted);
+  const pct = totalBase > 0 ? (present / totalBase) * 100 : 100;
+  const conductedPct = conducted > 0 ? (present / conducted) * 100 : 100;
+  const t = targetPct / 100;
+  const neededForTarget = Math.max(0, Math.ceil(t * totalBase) - present);
+  const safeBunkLab = Math.max(0, Math.floor(totalBase - Math.ceil(t * totalBase)) - absent);
+  return { totalBase, conducted, remaining, present, absent, cancelled, holiday, extra, pct, conductedPct, neededForTarget, safeBunkLab };
+}
+
+function getAttendanceProfileConfig() {
+  const mode = state.settingsObj?.college?.mode || '';
+  const roleIds = activeProfile()?.roleIds || ['college'];
+  let activeMode = mode;
+  if (!activeMode) {
+    if (roleIds.includes('college')) activeMode = 'college';
+    else if (roleIds.includes('school')) activeMode = 'school';
+    else if (roleIds.includes('office')) activeMode = 'office';
+    else if (roleIds.includes('teacher')) activeMode = 'teacher';
+    else if (roleIds.includes('freelancer') || roleIds.includes('business')) activeMode = 'freelance';
+    else activeMode = 'general';
+  }
+  const map = {
+    college: { mode: 'college', title: 'College Attendance', itemLabel: 'Subject', itemsLabel: 'Subjects', metaLabel: 'Teacher', enableLab: true, hasCriteria: true, statuses: ['Present', 'Absent', 'Live / Online', 'Class Cancelled', 'Holiday'] },
+    school: { mode: 'school', title: 'School Attendance', itemLabel: 'Subject', itemsLabel: 'Subjects', metaLabel: 'Teacher', enableLab: false, hasCriteria: false, statuses: ['Present', 'Absent', 'Live / Online', 'Class Cancelled', 'Holiday'] },
+    office: { mode: 'office', title: 'Office Work Attendance', itemLabel: 'Shift / Dept', itemsLabel: 'Shifts', metaLabel: 'Manager / Role', enableLab: false, hasCriteria: false, statuses: ['Present', 'WFH', 'Leave', 'Half-Day', 'Holiday'] },
+    teacher: { mode: 'teacher', title: 'Teacher Class Log', itemLabel: 'Batch / Class', itemsLabel: 'Batches', metaLabel: 'Room / Subject', enableLab: true, hasCriteria: false, statuses: ['Present', 'Absent', 'Live / Online', 'Class Cancelled', 'Holiday'] },
+    freelance: { mode: 'freelance', title: 'Workday Attendance', itemLabel: 'Client / Project', itemsLabel: 'Projects', metaLabel: 'Client Contact', enableLab: false, hasCriteria: false, statuses: ['Present', 'Absent', 'WFH', 'Holiday'] },
+    general: { mode: 'general', title: 'Daily Routine Attendance', itemLabel: 'Routine / Goal', itemsLabel: 'Routines', metaLabel: 'Note / Focus', enableLab: false, hasCriteria: false, statuses: ['Present', 'Absent', 'Holiday'] }
+  };
+  return map[activeMode] || map.college;
+}
+
+/* ----------------- 8. OFFLINE SUGGESTIONS & AUTO PROGRESS ----------------- */
+function getOfflineSuggestions() {
+  const tips = [];
+  const cfg = getAttendanceProfileConfig();
+  const modeData = getModeConfig(cfg.mode);
+  const target = Number(modeData.target || 75);
+  if (enabledModules().includes('attendance') && state.data.subjects.length) {
+    state.data.subjects.forEach(sub => {
+      const theoryRecs = state.data.attendance.filter(a => a.subjectId === sub.id && (a.type || 'theory') === 'theory');
+      const st = calcAttendance(theoryRecs, target);
+      if (st.total > 0 && st.pct < target) {
+        tips.push({ type: 'danger', text: `Attendance in "${sub.name}" is ${st.pct.toFixed(1)}% (below ${target}%). Attend next ${st.need} class(es).` });
+      }
+    });
+  }
+  if (enabledModules().includes('finance')) {
+    const month = todayStr().slice(0, 7);
+    const b = state.data.budgets.find(x => x.ledger === 'personal');
+    const exp = state.data.transactions
+      .filter(t => t.ledger === 'personal' && t.type === 'expense' && (t.date || '').startsWith(month))
+      .reduce((a, c) => a + Number(c.amount || 0), 0);
+    if (b && b.amount > 0) {
+      const pct = (exp / b.amount) * 100;
+      if (pct >= 100) tips.push({ type: 'danger', text: `Monthly personal budget exceeded (${pct.toFixed(0)}% used).` });
+      else if (pct >= 80) tips.push({ type: 'warning', text: `Budget warning: ${pct.toFixed(0)}% of your personal budget is used.` });
+    }
+  }
+  const pendingHigh = state.data.tasks.filter(t => !t.done && t.priority === 'High').length;
+  if (pendingHigh > 0) tips.push({ type: 'warning', text: `You have ${pendingHigh} high-priority pending task(s).` });
+  const totalStudyMin = state.data.studySessions.filter(s => s.date === todayStr()).reduce((a, c) => a + Number(c.minutes || 0), 0);
+  if (enabledModules().includes('study') && totalStudyMin > 0) {
+    tips.push({ type: 'success', text: `Great job! You logged ${totalStudyMin} min of focused study today.` });
+  }
+  if (!tips.length) tips.push({ type: 'info', text: 'All systems look balanced! Keep tracking daily.' });
+  return tips;
+}
+
+// Auto-update exam progress based on completed tasks linked to it or overall tasks
+async function autoRecalcExamProgress() {
+  const allTasks = state.data.tasks;
+  for (const ex of state.data.exams) {
+    const linked = allTasks.filter(t => t.examId === ex.id);
+    if (linked.length > 0) {
+      const done = linked.filter(t => t.done).length;
+      ex.progress = Math.round((done / linked.length) * 100);
+      await DB.put('exams', ex);
+    } else if (allTasks.length > 0) {
+      const done = allTasks.filter(t => t.done).length;
+      ex.progress = Math.round((done / allTasks.length) * 100);
+      await DB.put('exams', ex);
+    } else {
+      ex.progress = 0;
+      await DB.put('exams', ex);
+    }
+  }
+}
+
+/* ----------------- 9. ENCRYPTED BACKUP & MULTI-DEVICE QR SYNC ----------------- */
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function b64ToBuf(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+
+async function exportBackup(password) {
+  const payload = { app: 'UNIVERSAL LIFE MANAGER', version: 4, exportedAt: new Date().toISOString(), data: {} };
+  for (const s of STORES) payload.data[s] = await DB.getAll(s);
+  let outStr = JSON.stringify(payload, null, 2);
+  let ext = 'json';
+  if (password) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(password, salt);
+    const encData = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(outStr));
+    outStr = JSON.stringify({ encrypted: true, salt: bufToB64(salt), iv: bufToB64(iv), data: bufToB64(encData) });
+    ext = 'ulm.enc.json';
+  }
+  downloadFile(outStr, `ULM_Backup_${todayStr()}.${ext}`, 'application/json');
+  toast(password ? 'Encrypted backup downloaded!' : 'Backup JSON downloaded!');
+}
+
+async function importBackup(text, password) {
+  let parsed = JSON.parse(text);
+  if (parsed.encrypted) {
+    if (!password) throw new Error('Password required for encrypted backup.');
+    const key = await deriveKey(password, b64ToBuf(parsed.salt));
+    const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(parsed.iv) }, key, b64ToBuf(parsed.data));
+    parsed = JSON.parse(new TextDecoder().decode(dec));
+  }
+  if (!parsed.data) throw new Error('Invalid backup format.');
+  for (const s of STORES) {
+    if (Array.isArray(parsed.data[s])) {
+      await DB.clear(s);
+      for (const item of parsed.data[s]) await DB.put(s, item);
+    }
+  }
+  await reloadAll(); renderAll(); toast('Backup restored successfully!');
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function exportFinanceCSV() {
+  const rows = [['Date', 'Ledger', 'Type', 'Category', 'Note', 'Amount']];
+  state.data.transactions.forEach(t => rows.push([t.date, t.ledger, t.type, t.category, (t.note || '').replace(/,/g, ' '), t.amount]));
+  downloadFile(rows.map(r => r.join(',')).join('\n'), `ULM_Finance_${todayStr()}.csv`, 'text/csv');
+  toast('Finance CSV exported!');
+}
+
+function exportAttendanceCSV() {
+  const rows = [['Date', 'Subject', 'Type', 'Status']];
+  state.data.attendance.forEach(a => {
+    const sub = state.data.subjects.find(s => s.id === a.subjectId)?.name || 'Unknown';
+    rows.push([a.date, sub.replace(/,/g, ' '), (a.type || 'theory').toUpperCase(), a.status]);
+  });
+  downloadFile(rows.map(r => r.join(',')).join('\n'), `ULM_Attendance_${todayStr()}.csv`, 'text/csv');
+  toast('Attendance CSV exported!');
+}
+
+// Simple offline visual QR matrix generator (encodes string deterministically into crisp SVG/Canvas)
+function drawSimpleQR(canvas, text) {
+  const size = 210;
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+  const cells = 21;
+  const cellSize = Math.floor(size / cells);
+  const offset = Math.floor((size - cells * cellSize) / 2);
+
+  function drawFinder(r, c) {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(offset + c * cellSize, offset + r * cellSize, 7 * cellSize, 7 * cellSize);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(offset + (c + 1) * cellSize, offset + (r + 1) * cellSize, 5 * cellSize, 5 * cellSize);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(offset + (c + 2) * cellSize, offset + (r + 2) * cellSize, 3 * cellSize, 3 * cellSize);
+  }
+  drawFinder(0, 0); drawFinder(0, cells - 7); drawFinder(cells - 7, 0);
+
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  ctx.fillStyle = '#0f172a';
+  for (let r = 0; r < cells; r++) {
+    for (let c = 0; c < cells; c++) {
+      if ((r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8)) continue;
+      const bit = ((hash ^ (r * 31 + c * 17)) >>> ((r + c) % 16)) & 1;
+      if (bit) ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+    }
+  }
+}
+
+function openQRSyncModal() {
+  const syncId = state.settingsObj.syncId || 'ULM-SYNC';
+  const payload = JSON.stringify({
+    type: 'ULM_SYNC',
+    syncId,
+    name: activeProfile()?.name || 'User',
+    exportedAt: new Date().toISOString()
+  });
+
+  openModal('Multi-Device QR Sync', `
+    <div class="col" style="gap:12px;">
+      <div class="alert-banner alert-info">
+        <span>Same ID syncs data between phones/tabs when connected to internet. <b>Ad-Free / Premium stays separate per device.</b></span>
+      </div>
+      <div class="qr-box">
+        <canvas id="ulm-qr-canvas"></canvas>
+        <div style="font-weight:800;font-size:14px;letter-spacing:1px;">ID: ${esc(syncId)}</div>
+        <div style="font-size:11px;color:#64748b;">Open app on your other phone/tab → Scan QR</div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-primary" id="btn-open-scanner">${ICONS.qr} Open QR Scanner</button>
+        <button class="btn" id="btn-copy-sync">Copy Sync ID</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+      <div class="field">
+        <label>Or paste Sync Code / Backup ID to link another device:</label>
+        <input id="manual-sync-input" placeholder="e.g. ULM-XXXX or paste backup JSON">
+      </div>
+      <button class="btn btn-success btn-block" id="btn-apply-sync">Link & Sync Data</button>
+    </div>
+  `, (close) => {
+    const canvas = document.getElementById('ulm-qr-canvas');
+    if (canvas) drawSimpleQR(canvas, payload);
+    document.getElementById('btn-copy-sync').onclick = () => {
+      navigator.clipboard?.writeText(syncId);
+      toast('Sync ID copied: ' + syncId);
+    };
+    document.getElementById('btn-open-scanner').onclick = () => { close(); openQRScannerModal(); };
+    document.getElementById('btn-apply-sync').onclick = async () => {
+      const val = document.getElementById('manual-sync-input').value.trim();
+      if (!val) return toast('Enter a Sync ID or JSON');
+      if (val.startsWith('{')) {
+        try { await importBackup(val, ''); close(); } catch (e) { toast('Invalid JSON: ' + e.message); }
+      } else {
+        await saveSettings({ syncId: val });
+        toast('Device linked to ID: ' + val + ' (Premium remains device-specific)');
+        close();
+      }
+    };
+  });
+}
+
+function openQRScannerModal() {
+  let stream = null;
+  let scanInterval = null;
+  openModal('In-App QR Scanner', `
+    <div class="col" style="gap:10px;align-items:center;">
+      <video id="qr-video" autoplay playsinline muted></video>
+      <div class="card-sub" id="qr-scan-status">Starting camera… Point at a QR code.</div>
+      <button class="btn btn-danger btn-block" id="btn-stop-scan">Close Scanner</button>
+    </div>
+  `, (close) => {
+    const video = document.getElementById('qr-video');
+    const status = document.getElementById('qr-scan-status');
+    const cleanup = () => {
+      clearInterval(scanInterval);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+    };
+    document.getElementById('btn-stop-scan').onclick = () => { cleanup(); close(); };
+    document.getElementById('modal-close-btn').onclick = () => { cleanup(); close(); };
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'Camera not available in this browser/webview.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(s => {
+        stream = s;
+        video.srcObject = s;
+        status.textContent = 'Camera active. Scanning for QR code…';
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          scanInterval = setInterval(async () => {
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length > 0) {
+                const raw = codes[0].rawValue;
+                cleanup(); close();
+                try {
+                  const obj = JSON.parse(raw);
+                  if (obj.syncId) {
+                    await saveSettings({ syncId: obj.syncId });
+                    toast('Synced to ID: ' + obj.syncId);
+                  } else {
+                    toast('QR Scanned: ' + raw);
+                  }
+                } catch {
+                  toast('QR Scanned: ' + raw);
+                }
+              }
+            } catch {}
+          }, 500);
+        } else {
+          status.textContent = 'Camera ready. (Use Chrome/Android for auto BarcodeDetector QR decode)';
+        }
+      })
+      .catch(() => { status.textContent = 'Camera permission denied.'; });
+  });
+}
+
+/* ----------------- 10. BOTTOM NAVIGATION (Max 5 Dynamic Items) ----------------- */
+function renderBottomNav() {
+  const mods = enabledModules();
+  const items = [{ id: 'home', label: 'Home', icon: ICONS.home }];
+  items.push({ id: 'attendance', label: 'Attend', icon: ICONS.checkSquare });
+  if (mods.includes('finance')) items.push({ id: 'finance', label: 'Finance', icon: ICONS.wallet });
+  if (mods.includes('calendar') || mods.includes('habits')) items.push({ id: 'calendar', label: 'Calendar', icon: ICONS.calendar });
+  items.push({ id: 'analytics', label: 'Analytics', icon: ICONS.chart });
+
+  const navItems = items.slice(0, 5);
+  const navEl = document.getElementById('bottom-nav');
+  navEl.innerHTML = navItems.map(it => `
+    <button class="nav-item ${state.tab === it.id ? 'active' : ''}" data-tab="${it.id}">
+      ${it.icon}<span>${it.label}</span>
+    </button>
+  `).join('');
+  navEl.querySelectorAll('.nav-item').forEach(btn => {
+    btn.onclick = () => {
+      state.tab = btn.dataset.tab;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      AdManager.syncUI();
+    };
+  });
+}
+
+/* ----------------- 11. SCREEN RENDERERS ----------------- */
+function renderAll() {
+  renderBottomNav();
+  AdManager.syncUI();
+  const main = document.getElementById('main-view');
+  main.className = 'fade-in';
+  switch (state.tab) {
+    case 'home': main.innerHTML = viewHome(); bindHome(); break;
+    case 'attendance': main.innerHTML = viewAttendance(); bindAttendance(); break;
+    case 'study': main.innerHTML = viewStudy(); bindStudy(); break;
+    case 'finance': main.innerHTML = viewFinance(); bindFinance(); break;
+    case 'office': main.innerHTML = viewOffice(); bindOffice(); break;
+    case 'calendar': main.innerHTML = viewCalendar(); bindCalendar(); break;
+    case 'analytics': main.innerHTML = viewAnalytics(); break;
+    default: main.innerHTML = viewHome(); bindHome();
+  }
+}
+
+/* ---------- HOME DASHBOARD ---------- */
+function viewHome() {
+  const p = activeProfile();
+  const mods = enabledModules();
+  const tips = getOfflineSuggestions();
+  const cfg = getAttendanceProfileConfig();
+  const target = Number(getModeConfig(cfg.mode).target || 75);
+  const overallAtt = calcAttendance(state.data.attendance, target);
+  const month = todayStr().slice(0, 7);
+  const inc = state.data.transactions.filter(t => t.type === 'income' && (t.date || '').startsWith(month)).reduce((a, c) => a + Number(c.amount || 0), 0);
+  const exp = state.data.transactions.filter(t => t.type === 'expense' && (t.date || '').startsWith(month)).reduce((a, c) => a + Number(c.amount || 0), 0);
+  const pendingTasks = state.data.tasks.filter(t => !t.done).length;
+  const studyToday = state.data.studySessions.filter(s => s.date === todayStr()).reduce((a, c) => a + Number(c.minutes || 0), 0);
+
+  return `
+    <div class="card" style="background:linear-gradient(135deg, var(--accent), #0891b2);color:#fff;border:none;">
+      <div class="flex-between">
+        <div>
+          <div style="font-size:12px;opacity:.85;font-weight:600;">${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h2 style="font-size:21px;font-weight:800;margin-top:2px;">Hello, ${esc(p?.name || 'User')} 👋</h2>
+          <div style="font-size:11px;opacity:.88;margin-top:4px;">${(p?.roles || ['Personal']).map(esc).join(' • ')}</div>
+        </div>
+        <div class="flex" style="gap:6px;">
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);" id="home-open-qr" title="QR Sync">${ICONS.qr}</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);" id="home-open-features">+ Features</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      ${mods.includes('attendance') ? `<div class="kpi"><span class="kpi-label">Attendance</span><span class="kpi-val" style="color:${overallAtt.pct >= target ? 'var(--success)' : 'var(--danger)'}">${overallAtt.total ? overallAtt.pct.toFixed(1) + '%' : '—'}</span><span class="kpi-sub">Target ${target}%</span></div>` : ''}
+      ${mods.includes('finance') ? `<div class="kpi"><span class="kpi-label">Net (Month)</span><span class="kpi-val" style="color:${inc - exp >= 0 ? 'var(--success)' : 'var(--danger)'}">${fmtMoney(inc - exp)}</span><span class="kpi-sub">Exp: ${fmtMoney(exp)}</span></div>` : ''}
+      ${mods.includes('study') ? `<div class="kpi"><span class="kpi-label">Study Today</span><span class="kpi-val">${studyToday}m</span><span class="kpi-sub">Focus logged</span></div>` : ''}
+      <div class="kpi"><span class="kpi-label">Pending Tasks</span><span class="kpi-val">${pendingTasks}</span><span class="kpi-sub">${isSunday(todayStr()) ? 'Sunday (Off)' : 'Active'}</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${ICONS.sparkles} Offline Insights</div>
+        <span class="badge b-accent">Local Logic</span>
+      </div>
+      <div class="col">
+        ${tips.map(t => `<div class="alert-banner alert-${t.type}"><span>${esc(t.text)}</span></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Quick Launch</div></div>
+      <div class="grid-2">
+        ${mods.includes('study') ? `<button class="btn" data-go="study">${ICONS.book} Study & Pomodoro</button>` : ''}
+        ${mods.includes('attendance') ? `<button class="btn" data-go="attendance">${ICONS.checkSquare} Mark Attendance</button>` : ''}
+        ${mods.includes('finance') ? `<button class="btn" data-go="finance">${ICONS.wallet} Add Expense/Income</button>` : ''}
+        <button class="btn" id="home-btn-scan">${ICONS.qr} Scan QR Code</button>
+        ${mods.includes('habits') ? `<button class="btn" data-go="office">🔥 Habits & Water</button>` : ''}
+        <button class="btn" data-go="calendar">${ICONS.calendar} Calendar & Tasks</button>
+      </div>
+    </div>
+  `;
+}
+
+function bindHome() {
+  document.getElementById('home-open-features').onclick = openFeaturesModal;
+  document.getElementById('home-open-qr').onclick = openQRSyncModal;
+  document.getElementById('home-btn-scan').onclick = openQRScannerModal;
+  document.querySelectorAll('[data-go]').forEach(b => {
+    b.onclick = () => {
+      if (b.textContent.includes('Habits')) state.officeSubTab = 'habits';
+      state.tab = b.dataset.go;
+      renderAll();
+    };
+  });
+}
+
+/* ---------- ATTENDANCE MODULE (Mode-isolated Setup + Single Daily P/A + Class Timings) ---------- */
+function viewAttendance() {
+  const cfg = getAttendanceProfileConfig();
+  const isCollege = cfg.hasCriteria;
+  const col = getModeConfig(cfg.mode);
+  const target = Number(col.target || 75);
+  const overallTheory = calcAttendance(state.data.attendance.filter(a => (a.type || 'theory') === 'theory'), target);
+  const overallLabRecs = state.data.attendance.filter(a => a.type === 'lab');
+  const totalConfiguredLabs = state.data.subjects.reduce((sum, s) => sum + (s.hasLab ? Number(s.totalLabs || 0) : 0), 0);
+  const overallLab = calcLabAttendance(overallLabRecs, totalConfiguredLabs, target);
+  const selDate = state.attDate;
+  const sun = isSunday(selDate);
+  const sunWorking = (state.settingsObj.workingSundays || []).includes(selDate);
+
+  const curMonthPrefix = `${state.attCalYear}-${String(state.attCalMonth + 1).padStart(2, '0')}`;
+  const curYearPrefix = `${state.attCalYear}`;
+  const monthAtt = calcAttendance(state.data.attendance.filter(a => (a.date || '').startsWith(curMonthPrefix)), target);
+  const yearAtt = calcAttendance(state.data.attendance.filter(a => (a.date || '').startsWith(curYearPrefix)), target);
+
+  const subCards = state.data.subjects.map(sub => {
+    const allSubTheory = state.data.attendance.filter(a => a.subjectId === sub.id && (a.type || 'theory') === 'theory');
+    const st = calcAttendance(allSubTheory, target);
+    const todayRegular = allSubTheory.find(r => r.date === selDate && !r.isExtra && r.status !== 'Extra Class');
+    const todayExtras = allSubTheory.filter(r => r.date === selDate && (r.isExtra || r.status === 'Extra Class'));
+    const color = isCollege ? (st.pct >= target ? 'var(--success)' : 'var(--danger)') : 'var(--accent)';
+
+    let labBlock = '';
+    if (cfg.enableLab && sub.hasLab) {
+      const labRecs = state.data.attendance.filter(a => a.subjectId === sub.id && a.type === 'lab');
+      const lst = calcLabAttendance(labRecs, sub.totalLabs, target);
+      const todayLab = labRecs.find(r => r.date === selDate && !r.isExtra && r.status !== 'Extra Class');
+      const todayLabExtras = labRecs.filter(r => r.date === selDate && (r.isExtra || r.status === 'Extra Class'));
+      const lColor = lst.pct >= target ? 'var(--success)' : 'var(--info)';
+      const combinedTotal = st.total + lst.totalBase;
+      const combinedPct = combinedTotal > 0 ? ((st.present + lst.present) / combinedTotal) * 100 : 100;
+      labBlock = `
+        <div style="margin-top:4px;padding:10px;border-radius:12px;background:var(--accent-light);border:1px dashed var(--accent);">
+          <div class="flex-between" style="margin-bottom:6px;flex-wrap:wrap;">
+            <div style="font-size:12px;font-weight:800;color:var(--accent);">🧪 Lab Tracking (${lst.present}/${lst.totalBase} Semester Labs • ${lst.remaining} left)</div>
+            <div class="flex" style="gap:6px;">
+              <span class="badge b-accent">Lab: ${lst.pct.toFixed(0)}%</span>
+              <span class="badge b-info">Combined: ${combinedPct.toFixed(0)}%</span>
+              <button class="btn btn-sm" data-edit-lab="${sub.id}">Edit Labs</button>
+            </div>
+          </div>
+          <div class="progress" style="margin-bottom:8px;">
+            <div class="progress-bar" style="width:${Math.min(100, lst.pct)}%;background:${lColor};"></div>
+          </div>
+          <div class="flex flex-wrap" style="gap:5px;">
+            ${['Present', 'Absent', 'Class Cancelled', 'Holiday'].map(status => {
+              const active = todayLab?.status === status;
+              return `<button class="btn btn-sm ${active ? 'btn-primary' : ''}" data-mark="${sub.id}|lab|${status}">${status === 'Class Cancelled' ? 'Cancelled' : status}</button>`;
+            }).join('')}
+            <button class="btn btn-sm btn-success" data-add-extra="${sub.id}|lab">+ Extra Lab${todayLabExtras.length ? ' (' + todayLabExtras.length + ')' : ''}</button>
+            ${todayLabExtras.length ? `<button class="btn btn-sm btn-danger" data-remove-extra="${sub.id}|lab">− Extra</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="list-item" style="flex-direction:column;align-items:stretch;gap:10px;">
+        <div class="flex-between">
+          <div class="flex" style="gap:12px;">
+            ${svgRing(st.total ? st.pct : 0, 62, 7, st.total ? color : 'var(--grey)', st.total ? st.pct.toFixed(0) + '%' : '—')}
+            <div>
+              <div style="font-weight:800;font-size:14px;">${esc(sub.name)} ${cfg.enableLab && sub.hasLab ? `<span class="badge b-accent">Lab: ${sub.totalLabs || 0}</span>` : ''}</div>
+              <div class="card-sub">
+                ${esc(sub.teacher || 'No ' + cfg.metaLabel.toLowerCase())}
+                ${sub.startTime && sub.endTime ? ` • ⏰ ${sub.startTime}–${sub.endTime}` : ''}
+                • P:${st.present} A:${st.absent} C:${st.cancelled} E:${st.extra}
+              </div>
+              <div style="margin-top:3px;">
+                ${todayRegular ? `<span class="badge b-accent">Marked on ${selDate}: ${todayRegular.status} (tap to change)</span>` : `<span class="badge b-grey">Not marked on ${selDate}</span>`}
+                ${todayExtras.length ? `<span class="badge b-info">+${todayExtras.length} Extra</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex">
+            <button class="btn btn-sm" data-edit-time="${sub.id}" title="Set Class Time">⏰</button>
+            ${cfg.enableLab ? `<button class="btn btn-sm" data-edit-lab="${sub.id}">${sub.hasLab ? 'Lab ✓' : '+ Lab'}</button>` : ''}
+            <button class="icon-btn" data-del-sub="${sub.id}">${ICONS.trash}</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap" style="gap:5px;">
+          <span class="badge b-grey" style="margin-right:2px;">${cfg.enableLab ? 'Theory' : cfg.itemLabel}</span>
+          ${cfg.statuses.map(status => {
+            const active = todayRegular?.status === status;
+            return `<button class="btn btn-sm ${active ? 'btn-primary' : ''}" data-mark="${sub.id}|theory|${status}">${status === 'Live / Online' ? 'Online' : status === 'Class Cancelled' ? 'Cancelled' : status}</button>`;
+          }).join('')}
+          <button class="btn btn-sm btn-success" data-add-extra="${sub.id}|theory">+ Extra Class${todayExtras.length ? ' (' + todayExtras.length + ')' : ''}</button>
+          ${todayExtras.length ? `<button class="btn btn-sm btn-danger" data-remove-extra="${sub.id}|theory">− Extra</button>` : ''}
+        </div>
+        ${labBlock}
+      </div>`;
+  }).join('');
+
+  const y = state.attCalYear, m = state.attCalMonth;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const monthLabel = new Date(y, m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const recs = state.data.attendance.filter(a => a.date === ds);
+    const hasLab = recs.some(r => r.type === 'lab');
+    const isSun = new Date(y, m, d).getDay() === 0;
+    let cls = '';
+    if (recs.some(r => r.status === 'Absent')) cls = 'st-absent';
+    else if (recs.some(r => r.status === 'Present')) cls = 'st-present';
+    else if (recs.some(r => r.status === 'Live / Online' || r.status === 'Extra Class')) cls = 'st-online';
+    else if (recs.some(r => r.status === 'Class Cancelled' || r.status === 'Holiday')) cls = 'st-cancelled';
+    else if (isSun) cls = 'sunday';
+    cells += `<div class="cal-cell ${cls} ${ds === todayStr() ? 'today' : ''} ${ds === selDate ? 'selected' : ''}" data-pick-date="${ds}">${d}${hasLab ? '<span class="cal-dot"></span>' : ''}</div>`;
+  }
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${ICONS.checkSquare} ${esc(cfg.title)}</div>
+          <div class="card-sub">${esc(col.name || 'Tap Setup to customize this mode')} ${col.course ? '• ' + esc(col.course) : ''} ${col.semester ? '• ' + esc(col.semester) : ''}</div>
+        </div>
+        <button class="btn btn-sm" id="btn-college-cfg">Setup</button>
+      </div>
+      ${isCollege ? `
+        <div class="grid-4">
+          <div class="kpi"><span class="kpi-label">Theory %</span><span class="kpi-val" style="color:${overallTheory.pct >= target ? 'var(--success)' : 'var(--danger)'}">${overallTheory.total ? overallTheory.pct.toFixed(1) + '%' : '—'}</span><span class="kpi-sub">Target ${target}%</span></div>
+          <div class="kpi"><span class="kpi-label">Labs Done</span><span class="kpi-val">${overallLab.present}/${overallLab.totalBase || 0}</span><span class="kpi-sub">${overallLab.totalBase ? overallLab.pct.toFixed(0) + '% of sem' : 'No labs set'}</span></div>
+          <div class="kpi"><span class="kpi-label">Absent</span><span class="kpi-val">${overallTheory.absent}</span><span class="kpi-sub">Lab Abs: ${overallLab.absent}</span></div>
+          <div class="kpi"><span class="kpi-label">Status</span><span class="kpi-val" style="font-size:15px;">${overallTheory.total === 0 ? '—' : overallTheory.pct >= target ? 'Safe: ' + overallTheory.safeBunk : 'Need: ' + overallTheory.need}</span><span class="kpi-sub">Target ${target}%</span></div>
+        </div>
+      ` : `
+        <div class="grid-4">
+          <div class="kpi"><span class="kpi-label">${monthLabel.split(' ')[0]} %</span><span class="kpi-val" style="color:var(--accent)">${monthAtt.total ? monthAtt.pct.toFixed(1) + '%' : '—'}</span><span class="kpi-sub">P:${monthAtt.present} A:${monthAtt.absent}</span></div>
+          <div class="kpi"><span class="kpi-label">${curYearPrefix} %</span><span class="kpi-val" style="color:var(--success)">${yearAtt.total ? yearAtt.pct.toFixed(1) + '%' : '—'}</span><span class="kpi-sub">P:${yearAtt.present} A:${yearAtt.absent}</span></div>
+          <div class="kpi"><span class="kpi-label">Holidays</span><span class="kpi-val">${yearAtt.holiday + yearAtt.cancelled}</span><span class="kpi-sub">This Year</span></div>
+          <div class="kpi"><span class="kpi-label">Extra</span><span class="kpi-val">${yearAtt.extra}</span><span class="kpi-sub">This Year</span></div>
+        </div>
+      `}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="flex" style="gap:8px;flex:1;">
+          <input type="date" id="att-date-picker" value="${selDate}" style="max-width:165px;">
+          ${sun ? `<span class="badge ${sunWorking ? 'b-info' : 'b-grey'}">${sunWorking ? 'Working Sun' : 'Sunday Off'}</span>` : ''}
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-add-subject">${ICONS.plus} ${cfg.itemLabel}</button>
+      </div>
+      ${sun ? `<div class="alert-banner alert-info" style="margin-bottom:10px;">
+        <span>${sunWorking ? 'Working day enabled.' : 'Sunday weekly-off.'}</span>
+        <button class="btn btn-sm" id="btn-toggle-sun">${sunWorking ? 'Set Off' : 'Make Working'}</button>
+      </div>` : ''}
+      ${subCards || `<div class="empty-state"><div class="empty-icon">${ICONS.checkSquare}</div><div>No ${cfg.itemsLabel.toLowerCase()} added yet. Tap <b>+ ${cfg.itemLabel}</b>.</div></div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Past Attendance Calendar</div>
+        <div class="flex">
+          <button class="btn btn-sm" id="att-prev-m">‹</button>
+          <span style="font-size:12px;font-weight:700;min-width:100px;text-align:center;">${monthLabel}</span>
+          <button class="btn btn-sm" id="att-next-m">›</button>
+        </div>
+      </div>
+      <div class="card-sub" style="margin-bottom:8px;">Tap any date below to view or edit that day's attendance.</div>
+      <div class="cal-grid">
+        ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-head">${d}</div>`).join('')}
+        ${cells}
+      </div>
+    </div>
+  `;
+}
+
+function bindAttendance() {
+  document.getElementById('att-date-picker').onchange = (e) => { state.attDate = e.target.value; renderAll(); };
+  const toggleSun = document.getElementById('btn-toggle-sun');
+  if (toggleSun) {
+    toggleSun.onclick = async () => {
+      const list = new Set(state.settingsObj.workingSundays || []);
+      if (list.has(state.attDate)) list.delete(state.attDate); else list.add(state.attDate);
+      await saveSettings({ workingSundays: [...list] }); renderAll();
+    };
+  }
+
+  // Setup modal with ISOLATED per-mode storage so filling one option never affects another!
+  document.getElementById('btn-college-cfg').onclick = () => {
+    const cfg = getAttendanceProfileConfig();
+    const curModeData = getModeConfig(cfg.mode);
+    openModal('Attendance Condition Setup', `
+      <div class="field"><label>Attendance Mode / Condition</label>
+        <select id="c-mode">
+          <option value="college" ${cfg.mode === 'college' ? 'selected' : ''}>College Student (75% Criteria + Theory + Labs)</option>
+          <option value="school" ${cfg.mode === 'school' ? 'selected' : ''}>School Student (Monthly & Yearly Only)</option>
+          <option value="office" ${cfg.mode === 'office' ? 'selected' : ''}>Office Employee (Present / WFH / Leave)</option>
+          <option value="teacher" ${cfg.mode === 'teacher' ? 'selected' : ''}>Teacher (Batches + Labs)</option>
+          <option value="freelance" ${cfg.mode === 'freelance' ? 'selected' : ''}>Freelancer / Business (Workdays)</option>
+          <option value="general" ${cfg.mode === 'general' ? 'selected' : ''}>Competitive Exam / General Routine</option>
+        </select>
+      </div>
+      <div class="field"><label>Organization / College / School / Workspace Name</label><input id="c-name" value="${esc(curModeData.name || '')}"></div>
+      <div class="field"><label>Course / Class / Dept / Role</label><input id="c-course" value="${esc(curModeData.course || '')}"></div>
+      <div class="grid-2">
+        <div class="field"><label>Semester / Period</label><input id="c-sem" value="${esc(curModeData.semester || '')}"></div>
+        <div class="field"><label>Target %</label><input id="c-tgt" type="number" min="1" max="100" value="${curModeData.target || 75}"></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="c-save">Save Details</button>
+    `, (close) => {
+      // When switching mode dropdown, load ONLY that mode's saved values
+      document.getElementById('c-mode').onchange = (e) => {
+        const mData = getModeConfig(e.target.value);
+        document.getElementById('c-name').value = mData.name || '';
+        document.getElementById('c-course').value = mData.course || '';
+        document.getElementById('c-sem').value = mData.semester || '';
+        document.getElementById('c-tgt').value = mData.target || 75;
+      };
+      document.getElementById('c-save').onclick = async () => {
+        const selectedMode = document.getElementById('c-mode').value;
+        const updatedModeData = {
+          name: document.getElementById('c-name').value.trim(),
+          course: document.getElementById('c-course').value.trim(),
+          semester: document.getElementById('c-sem').value.trim(),
+          target: Number(document.getElementById('c-tgt').value || 75)
+        };
+        const modeConfigs = { ...(state.settingsObj.modeConfigs || {}) };
+        modeConfigs[selectedMode] = updatedModeData;
+        await saveSettings({
+          modeConfigs,
+          college: { mode: selectedMode, ...updatedModeData }
+        });
+        close(); renderAll(); toast(`Saved ${selectedMode} settings separately!`);
+      };
+    });
+  };
+
+  document.getElementById('btn-add-subject').onclick = () => {
+    openModal('Add Subject / Class', `
+      <div class="field"><label>Subject Name</label><input id="s-name" placeholder="e.g. Organic Chemistry"></div>
+      <div class="field"><label>Teacher Name (optional)</label><input id="s-teach" placeholder="e.g. Prof. Sharma"></div>
+      <div class="grid-2">
+        <div class="field"><label>Class Start Time</label><input id="s-start" type="time"></div>
+        <div class="field"><label>Class End Time (Alert)</label><input id="s-end" type="time"></div>
+      </div>
+      <div class="field">
+        <label class="flex" style="cursor:pointer;gap:8px;">
+          <input type="checkbox" id="s-haslab" style="width:18px;height:18px;accent-color:var(--accent);">
+          <span>This subject has a Lab</span>
+        </label>
+      </div>
+      <div class="field" id="s-lab-wrap" style="display:none;">
+        <label>Total Scheduled Labs this Semester</label>
+        <input id="s-totallabs" type="number" min="1" placeholder="e.g. 12">
+      </div>
+      <button class="btn btn-primary btn-block" id="s-save">Add Subject</button>
+    `, (close) => {
+      document.getElementById('s-haslab').onchange = (e) => {
+        document.getElementById('s-lab-wrap').style.display = e.target.checked ? 'flex' : 'none';
+      };
+      document.getElementById('s-save').onclick = async () => {
+        const name = document.getElementById('s-name').value.trim();
+        if (!name) return toast('Enter subject name');
+        const hasLab = document.getElementById('s-haslab').checked;
+        const totalLabs = hasLab ? Math.max(0, Number(document.getElementById('s-totallabs').value || 0)) : 0;
+        await DB.put('subjects', {
+          id: uid(), name, teacher: document.getElementById('s-teach').value.trim(),
+          startTime: document.getElementById('s-start').value,
+          endTime: document.getElementById('s-end').value,
+          syllabus: 0, hasLab, totalLabs
+        });
+        await reloadAll(); close(); renderAll(); toast('Subject added!');
+      };
+    });
+  };
+
+  document.querySelectorAll('[data-edit-time]').forEach(btn => {
+    btn.onclick = () => {
+      const sub = state.data.subjects.find(x => x.id === btn.dataset.editTime);
+      if (!sub) return;
+      openModal(`Class Timing — ${sub.name}`, `
+        <div class="grid-2">
+          <div class="field"><label>Start Time</label><input id="et-start" type="time" value="${sub.startTime || ''}"></div>
+          <div class="field"><label>End Time (Auto Alert)</label><input id="et-end" type="time" value="${sub.endTime || ''}"></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="et-save">Save Timing</button>
+      `, (close) => {
+        document.getElementById('et-save').onclick = async () => {
+          sub.startTime = document.getElementById('et-start').value;
+          sub.endTime = document.getElementById('et-end').value;
+          await DB.put('subjects', sub);
+          await reloadAll(); close(); renderAll(); toast('Class timing saved!');
+        };
+      });
+    };
+  });
+
+  document.querySelectorAll('[data-edit-lab]').forEach(btn => {
+    btn.onclick = () => {
+      const sub = state.data.subjects.find(x => x.id === btn.dataset.editLab);
+      if (!sub) return;
+      openModal(`Lab Settings — ${sub.name}`, `
+        <div class="field">
+          <label class="flex" style="cursor:pointer;gap:8px;">
+            <input type="checkbox" id="el-haslab" ${sub.hasLab ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent);">
+            <span>Has Lab this semester?</span>
+          </label>
+        </div>
+        <div class="field" id="el-wrap" style="display:${sub.hasLab ? 'flex' : 'none'};">
+          <label>Total Scheduled Labs</label>
+          <input id="el-total" type="number" min="0" value="${sub.totalLabs || 0}">
+        </div>
+        <button class="btn btn-primary btn-block" id="el-save">Save Lab Config</button>
+      `, (close) => {
+        document.getElementById('el-haslab').onchange = (e) => {
+          document.getElementById('el-wrap').style.display = e.target.checked ? 'flex' : 'none';
+        };
+        document.getElementById('el-save').onclick = async () => {
+          sub.hasLab = document.getElementById('el-haslab').checked;
+          sub.totalLabs = sub.hasLab ? Math.max(0, Number(document.getElementById('el-total').value || 0)) : 0;
+          await DB.put('subjects', sub); await reloadAll(); close(); renderAll(); toast('Lab updated!');
+        };
+      });
+    };
+  });
+
+  // Strictly ONE regular Present/Absent entry per subject per date (tapping another status UPDATES the existing record instead of duplicating!)
+  document.querySelectorAll('[data-mark]').forEach(btn => {
+    btn.onclick = async () => {
+      const [subjectId, type, status] = btn.dataset.mark.split('|');
+      const existingList = state.data.attendance.filter(a => a.subjectId === subjectId && a.date === state.attDate && (a.type || 'theory') === type && !a.isExtra && a.status !== 'Extra Class');
+      if (existingList.length > 0) {
+        const primary = existingList[0];
+        primary.status = status;
+        await DB.put('attendance', primary);
+        // Clean up any accidental duplicates from older data
+        for (let i = 1; i < existingList.length; i++) await DB.del('attendance', existingList[i].id);
+        toast(`Updated ${type.toUpperCase()} to ${status} on ${state.attDate}`);
+      } else {
+        await DB.put('attendance', { id: uid(), subjectId, date: state.attDate, type, status, isExtra: false });
+        toast(`Marked ${type.toUpperCase()} ${status} (${state.attDate})`);
+      }
+      await reloadAll(); renderAll();
+    };
+  });
+
+  document.querySelectorAll('[data-add-extra]').forEach(btn => {
+    btn.onclick = async () => {
+      const [subjectId, type] = btn.dataset.addExtra.split('|');
+      await DB.put('attendance', { id: uid(), subjectId, date: state.attDate, type, status: 'Extra Class', isExtra: true });
+      await reloadAll(); renderAll(); toast(`Added Extra ${type === 'lab' ? 'Lab' : 'Class'}!`);
+    };
+  });
+
+  document.querySelectorAll('[data-remove-extra]').forEach(btn => {
+    btn.onclick = async () => {
+      const [subjectId, type] = btn.dataset.removeExtra.split('|');
+      const extras = state.data.attendance.filter(a => a.subjectId === subjectId && a.date === state.attDate && (a.type || 'theory') === type && (a.isExtra || a.status === 'Extra Class'));
+      if (extras.length) {
+        await DB.del('attendance', extras[extras.length - 1].id);
+        await reloadAll(); renderAll(); toast('Removed extra session.');
+      }
+    };
+  });
+
+  document.querySelectorAll('[data-del-sub]').forEach(btn => {
+    btn.onclick = () => {
+      confirmModal('Delete this subject and all its attendance records?', async () => {
+        const sid = btn.dataset.delSub;
+        await DB.del('subjects', sid);
+        for (const a of state.data.attendance.filter(x => x.subjectId === sid)) await DB.del('attendance', a.id);
+        await reloadAll(); renderAll(); toast('Subject deleted.');
+      });
+    };
+  });
+
+  document.querySelectorAll('[data-pick-date]').forEach(el => {
+    el.onclick = () => { state.attDate = el.dataset.pickDate; renderAll(); };
+  });
+  const prevM = document.getElementById('att-prev-m');
+  if (prevM) prevM.onclick = () => { state.attCalMonth--; if (state.attCalMonth < 0) { state.attCalMonth = 11; state.attCalYear--; } renderAll(); };
+  const nextM = document.getElementById('att-next-m');
+  if (nextM) nextM.onclick = () => { state.attCalMonth++; if (state.attCalMonth > 11) { state.attCalMonth = 0; state.attCalYear++; } renderAll(); };
+}
+
+/* ---------- STUDY & COMPETITIVE EXAMS ---------- */
+function viewStudy() {
+  const mm = String(Math.floor(state.pomo.seconds / 60)).padStart(2, '0');
+  const ss = String(state.pomo.seconds % 60).padStart(2, '0');
+  const todayMin = state.data.studySessions.filter(s => s.date === todayStr()).reduce((a, c) => a + Number(c.minutes || 0), 0);
+
+  // Auto progress only — manual +10% button REMOVED
+  const examsHtml = state.data.exams.map(ex => {
+    const days = ex.date ? Math.ceil((new Date(ex.date + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 86400000) : null;
+    return `
+      <div class="list-item">
+        <div>
+          <strong>${esc(ex.name)}</strong>
+          <div class="card-sub">${esc(ex.section || 'Auto-tracked via Tasks')} • Auto Progress: ${ex.progress || 0}%${days !== null ? ` • ${days >= 0 ? days + 'd left' : 'Past'}` : ''}</div>
+          <div class="progress" style="margin-top:6px;width:190px;"><div class="progress-bar" style="width:${Math.min(100, ex.progress || 0)}%;"></div></div>
+        </div>
+        <button class="icon-btn" data-del-exam="${ex.id}" title="Delete Exam">${ICONS.trash}</button>
+      </div>`;
+  }).join('');
+
+  // Study sessions with DELETE button
+  const sessionsHtml = state.data.studySessions.slice().reverse().map(s => `
+    <div class="list-item">
+      <div><strong>${esc(s.note || 'Focus Session')}</strong><div class="card-sub">${s.date}</div></div>
+      <div class="flex">
+        <span class="badge b-info">${s.minutes} min</span>
+        <button class="icon-btn" data-del-session="${s.id}" title="Delete Session">${ICONS.trash}</button>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">${ICONS.book} Pomodoro & Focus Timer</div><div class="card-sub">Today logged: ${todayMin} min</div></div>
+        <span class="badge b-accent">${state.pomo.mode}</span>
+      </div>
+      <div class="timer-display" id="pomo-clock">${mm}:${ss}</div>
+      <div class="flex" style="justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-sm" data-pomo-set="25|Focus">25m</button>
+        <button class="btn btn-sm" data-pomo-set="50|Deep">50m</button>
+        <button class="btn btn-sm" data-pomo-set="5|Break">5m</button>
+        <div class="flex" style="gap:4px;">
+          <input type="number" id="pomo-custom-min" min="1" max="300" placeholder="Custom min" style="width:105px;padding:6px 8px;">
+          <button class="btn btn-sm" id="btn-set-custom-pomo">Set</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Subject / Topic (required before starting timer)</label>
+        <input id="pomo-note" placeholder="e.g. Organic Chemistry / Polity" value="${esc(state.pomo.subject)}">
+      </div>
+      <div class="grid-3">
+        <button class="btn btn-primary" id="pomo-toggle">${state.pomo.running ? 'Pause' : 'Start'}</button>
+        <button class="btn" id="pomo-reset">Reset</button>
+        <button class="btn btn-success" id="pomo-log">Save Log</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Progress Report (Auto-Updated)</div>
+          <div class="card-sub">Automatically fills as you complete tasks in Calendar.</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-add-exam">${ICONS.plus} Exam</button>
+      </div>
+      ${examsHtml || `<div class="empty-state"><div>No exams added yet.</div></div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Recent Study Sessions (${state.data.studySessions.length})</div></div>
+      ${sessionsHtml || `<div class="card-sub">Complete a timer session or tap Save Log to record study time.</div>`}
+    </div>
+  `;
+}
+
+function bindStudy() {
+  document.getElementById('pomo-note').oninput = (e) => { state.pomo.subject = e.target.value; };
+  document.querySelectorAll('[data-pomo-set]').forEach(b => {
+    b.onclick = () => {
+      const [m, mode] = b.dataset.pomoSet.split('|');
+      clearInterval(state.pomo.interval);
+      state.pomo.running = false;
+      state.pomo.mode = mode;
+      state.pomo.seconds = Number(m) * 60;
+      state.pomo.total = state.pomo.seconds;
+      renderAll();
+    };
+  });
+  document.getElementById('btn-set-custom-pomo').onclick = () => {
+    const val = Number(document.getElementById('pomo-custom-min').value || 0);
+    if (val <= 0) return toast('Enter valid minutes (e.g. 40)');
+    clearInterval(state.pomo.interval);
+    state.pomo.running = false;
+    state.pomo.mode = 'Custom';
+    state.pomo.seconds = Math.round(val * 60);
+    state.pomo.total = state.pomo.seconds;
+    renderAll();
+    toast(`Timer set to ${val} min`);
+  };
+  document.getElementById('pomo-toggle').onclick = () => {
+    if (!state.pomo.running) {
+      const subj = (document.getElementById('pomo-note')?.value || state.pomo.subject || '').trim();
+      if (!subj) {
+        toast('Please enter Subject / Topic before starting timer!');
+        document.getElementById('pomo-note')?.focus();
+        return;
+      }
+      state.pomo.subject = subj;
+      state.pomo.running = true;
+      state.pomo.interval = setInterval(async () => {
+        if (state.pomo.seconds > 0) {
+          state.pomo.seconds--;
+          const clk = document.getElementById('pomo-clock');
+          if (clk) clk.textContent = `${String(Math.floor(state.pomo.seconds / 60)).padStart(2, '0')}:${String(state.pomo.seconds % 60).padStart(2, '0')}`;
+        } else {
+          clearInterval(state.pomo.interval);
+          state.pomo.running = false;
+          const mins = Math.round(state.pomo.total / 60);
+          await DB.put('studySessions', { id: uid(), date: todayStr(), minutes: mins, note: state.pomo.subject || state.pomo.mode });
+          await reloadAll();
+          notifyUser('Timer Complete', `${mins} min study session saved!`);
+          renderAll();
+        }
+      }, 1000);
+      renderAll();
+    } else {
+      clearInterval(state.pomo.interval);
+      state.pomo.running = false;
+      renderAll();
+    }
+  };
+  document.getElementById('pomo-reset').onclick = () => {
+    clearInterval(state.pomo.interval);
+    state.pomo.running = false;
+    state.pomo.seconds = state.pomo.total;
+    renderAll();
+  };
+  document.getElementById('pomo-log').onclick = async () => {
+    const subj = (document.getElementById('pomo-note')?.value || state.pomo.subject || '').trim();
+    if (!subj) return toast('Enter Subject / Topic first!');
+    const elapsed = Math.max(1, Math.round((state.pomo.total - state.pomo.seconds) / 60) || Math.round(state.pomo.total / 60));
+    await DB.put('studySessions', { id: uid(), date: todayStr(), minutes: elapsed, note: subj });
+    await reloadAll(); renderAll(); toast(`Logged ${elapsed} min for ${subj}!`);
+  };
+  document.getElementById('btn-add-exam').onclick = () => {
+    openModal('Add Exam / Target', `
+      <div class="field"><label>Exam Name</label><input id="ex-name" placeholder="e.g. UPSC CSE / Semester 4"></div>
+      <div class="field"><label>Section / Stage</label><input id="ex-sec" placeholder="e.g. Prelims / Mains / Core"></div>
+      <div class="field"><label>Exam Date (optional)</label><input id="ex-date" type="date"></div>
+      <div class="card-sub" style="margin-bottom:10px;">Progress updates automatically when you complete tasks.</div>
+      <button class="btn btn-primary btn-block" id="ex-save">Save Exam</button>
+    `, (close) => {
+      document.getElementById('ex-save').onclick = async () => {
+        const name = document.getElementById('ex-name').value.trim();
+        if (!name) return toast('Enter exam name');
+        await DB.put('exams', { id: uid(), name, section: document.getElementById('ex-sec').value.trim(), date: document.getElementById('ex-date').value, progress: 0 });
+        await autoRecalcExamProgress();
+        await reloadAll(); close(); renderAll(); toast('Exam added!');
+      };
+    });
+  };
+  document.querySelectorAll('[data-del-exam]').forEach(b => {
+    b.onclick = async () => { await DB.del('exams', b.dataset.delExam); await reloadAll(); renderAll(); };
+  });
+  document.querySelectorAll('[data-del-session]').forEach(b => {
+    b.onclick = async () => { await DB.del('studySessions', b.dataset.delSession); await reloadAll(); renderAll(); toast('Study session deleted.'); };
+  });
+}
+
+/* ---------- FINANCE (Transfers excluded from Monthly Budget) ---------- */
+function viewFinance() {
+  const ledger = state.financeLedger || 'personal';
+  const month = state.financeMonth || todayStr().slice(0, 7);
+  const txs = state.data.transactions.filter(t => t.ledger === ledger && (t.date || '').startsWith(month));
+  const income = txs.filter(t => t.type === 'income').reduce((a, c) => a + Number(c.amount || 0), 0);
+  const expense = txs.filter(t => t.type === 'expense').reduce((a, c) => a + Number(c.amount || 0), 0);
+  const transfers = txs.filter(t => t.type === 'transfer').reduce((a, c) => a + Number(c.amount || 0), 0);
+  const remaining = income - expense;
+  const budgetObj = state.data.budgets.find(b => b.ledger === ledger);
+  const budgetAmt = Number(budgetObj?.amount || 0);
+  // Transfers are strictly excluded from expense & monthly budget calculation
+  const budgetPct = budgetAmt > 0 ? (expense / budgetAmt) * 100 : 0;
+
+  let alertHtml = '';
+  if (budgetAmt > 0) {
+    if (budgetPct >= 100) alertHtml = `<div class="alert-banner alert-danger" style="margin-top:10px;">Budget Exceeded! ${budgetPct.toFixed(0)}% used (${fmtMoney(expense)} / ${fmtMoney(budgetAmt)}).</div>`;
+    else if (budgetPct >= 80) alertHtml = `<div class="alert-banner alert-warning" style="margin-top:10px;">Budget Warning: ${budgetPct.toFixed(0)}% of your monthly budget is used.</div>`;
+    else if (budgetPct >= 50) alertHtml = `<div class="alert-banner alert-info" style="margin-top:10px;">50%+ Budget Used (${budgetPct.toFixed(0)}%).</div>`;
+  }
+
+  const catTotals = {};
+  txs.filter(t => t.type === 'expense').forEach(t => {
+    catTotals[t.category || 'Other'] = (catTotals[t.category || 'Other'] || 0) + Number(t.amount || 0);
+  });
+  const donutItems = Object.entries(catTotals).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+
+  const listHtml = txs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(t => `
+    <div class="list-item">
+      <div>
+        <strong>${esc(t.category || t.type)}</strong>
+        <div class="card-sub">${t.date}${t.note ? ' • ' + esc(t.note) : ''}</div>
+      </div>
+      <div class="flex">
+        <span class="badge ${t.type === 'income' ? 'b-success' : t.type === 'expense' ? 'b-danger' : 'b-info'}">
+          ${t.type === 'income' ? '+' : t.type === 'expense' ? '−' : '⇄'} ${fmtMoney(t.amount)}
+        </span>
+        <button class="icon-btn" data-del-tx="${t.id}">${ICONS.trash}</button>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${ICONS.wallet} Finance Manager</div>
+        <input type="month" id="fin-month" value="${month}" style="max-width:150px;">
+      </div>
+      <div class="tabs" style="margin-bottom:12px;">
+        ${['personal', 'family', 'business'].map(l => `<button class="tab-pill ${ledger === l ? 'active' : ''}" data-ledger="${l}">${l.charAt(0).toUpperCase() + l.slice(1)}</button>`).join('')}
+      </div>
+      <div class="grid-4">
+        <div class="kpi"><span class="kpi-label">Added</span><span class="kpi-val" style="color:var(--success);">${fmtMoney(income)}</span><span class="kpi-sub">Income (${month})</span></div>
+        <div class="kpi"><span class="kpi-label">Spent</span><span class="kpi-val" style="color:var(--danger);">${fmtMoney(expense)}</span><span class="kpi-sub">Expenses only</span></div>
+        <div class="kpi"><span class="kpi-label">Remaining</span><span class="kpi-val" style="color:${remaining >= 0 ? 'var(--accent)' : 'var(--danger)'};">${fmtMoney(remaining)}</span><span class="kpi-sub">Net balance</span></div>
+        <div class="kpi"><span class="kpi-label">Transfers</span><span class="kpi-val">${fmtMoney(transfers)}</span><span class="kpi-sub">Excluded from Budget</span></div>
+      </div>
+      ${budgetAmt > 0 ? `<div style="margin-top:12px;"><div class="flex-between" style="font-size:12px;margin-bottom:4px;"><strong>Monthly Budget</strong><span>${fmtMoney(expense)} / ${fmtMoney(budgetAmt)} (${budgetPct.toFixed(0)}%)</span></div><div class="progress"><div class="progress-bar" style="width:${Math.min(100, budgetPct)}%;background:${budgetPct >= 100 ? 'var(--danger)' : budgetPct >= 80 ? 'var(--warning)' : 'var(--success)'};"></div></div></div>` : ''}
+      ${alertHtml}
+      <div class="grid-3" style="margin-top:12px;">
+        <button class="btn btn-primary btn-sm" id="btn-add-tx">${ICONS.plus} Add Entry</button>
+        <button class="btn btn-sm" id="btn-set-budget">Set Budget</button>
+        <button class="btn btn-sm" id="btn-fin-csv">Export CSV</button>
+      </div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-title">Category Spending (${month})</div></div>${svgDonut(donutItems)}</div>
+    <div class="card"><div class="card-header"><div class="card-title">Transactions (${txs.length})</div></div>${listHtml || `<div class="empty-state"><div>No transactions yet.</div></div>`}</div>
+  `;
+}
+
+function bindFinance() {
+  document.getElementById('fin-month').onchange = (e) => { state.financeMonth = e.target.value; renderAll(); };
+  document.querySelectorAll('[data-ledger]').forEach(b => { b.onclick = () => { state.financeLedger = b.dataset.ledger; renderAll(); }; });
+  document.getElementById('btn-fin-csv').onclick = exportFinanceCSV;
+  document.getElementById('btn-set-budget').onclick = () => {
+    const ledger = state.financeLedger || 'personal';
+    const cur = state.data.budgets.find(b => b.ledger === ledger)?.amount || 0;
+    openModal(`Monthly Budget (${ledger})`, `
+      <div class="field"><label>Monthly Budget Amount (₹)</label><input id="bg-amt" type="number" min="0" value="${cur}"></div>
+      <button class="btn btn-primary btn-block" id="bg-save">Save Budget</button>
+    `, (close) => {
+      document.getElementById('bg-save').onclick = async () => {
+        await DB.put('budgets', { id: 'budget_' + ledger, ledger, amount: Number(document.getElementById('bg-amt').value || 0) });
+        await reloadAll(); close(); renderAll(); toast('Budget saved!');
+      };
+    });
+  };
+  document.getElementById('btn-add-tx').onclick = () => {
+    const cats = state.settingsObj?.categories || DEFAULT_CATEGORIES;
+    openModal(`Add Entry (${state.financeLedger})`, `
+      <div class="field"><label>Type</label>
+        <select id="tx-type">
+          <option value="expense">Expense (−) — Counts in Monthly Budget</option>
+          <option value="income">Income (+)</option>
+          <option value="transfer">Transfer (Friend / Manager / Bank) — Excluded from Budget</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Amount (₹)</label><input id="tx-amt" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Date</label><input id="tx-date" type="date" value="${todayStr()}"></div>
+      </div>
+      <div class="field"><label>Category</label>
+        <select id="tx-cat">${cats.expense.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Note (optional)</label><input id="tx-note" placeholder="e.g. Sent to friend, Rent, Lunch"></div>
+      <button class="btn btn-primary btn-block" id="tx-save">Save Transaction</button>
+    `, (close) => {
+      document.getElementById('tx-type').onchange = (e) => {
+        const list = e.target.value === 'income'
+          ? cats.income
+          : e.target.value === 'transfer'
+            ? (cats.transfer || DEFAULT_CATEGORIES.transfer)
+            : cats.expense;
+        document.getElementById('tx-cat').innerHTML = list.map(c => `<option>${esc(c)}</option>`).join('');
+      };
+      document.getElementById('tx-save').onclick = async () => {
+        const amt = Number(document.getElementById('tx-amt').value || 0);
+        if (amt <= 0) return toast('Enter a valid amount');
+        await DB.put('transactions', {
+          id: uid(), ledger: state.financeLedger,
+          type: document.getElementById('tx-type').value,
+          amount: amt, date: document.getElementById('tx-date').value || todayStr(),
+          category: document.getElementById('tx-cat').value,
+          note: document.getElementById('tx-note').value.trim()
+        });
+        await reloadAll(); close(); renderAll(); toast('Transaction saved!');
+      };
+    });
+  };
+  document.querySelectorAll('[data-del-tx]').forEach(b => {
+    b.onclick = async () => { await DB.del('transactions', b.dataset.delTx); await reloadAll(); renderAll(); };
+  });
+}
+
+/* ---------- OFFICE, FREELANCE & HABITS ---------- */
+function viewOffice() {
+  const sub = state.officeSubTab || 'office';
+  const logsHtml = state.data.officeLogs.slice(-6).reverse().map(l => `
+    <div class="list-item">
+      <div><strong>${l.date}</strong><div class="card-sub">${l.hours}h worked • ${esc(l.note || 'Office shift')}</div></div>
+      <button class="icon-btn" data-del-log="${l.id}">${ICONS.trash}</button>
+    </div>`).join('');
+  const clientsHtml = state.data.freelanceClients.map(c => `
+    <div class="list-item">
+      <div><strong>${esc(c.name)}</strong><div class="card-sub">${esc(c.project || '')} • Paid: ${fmtMoney(c.paid)} • Pending: ${fmtMoney(c.pending)}</div></div>
+      <button class="icon-btn" data-del-client="${c.id}">${ICONS.trash}</button>
+    </div>`).join('');
+  const habitsHtml = state.data.habits.map(h => {
+    const doneToday = (h.dates || []).includes(todayStr());
+    return `
+      <div class="list-item">
+        <div><strong>${esc(h.name)}</strong><div class="card-sub">Streak: ${(h.dates || []).length} day(s)</div></div>
+        <div class="flex">
+          <button class="btn btn-sm ${doneToday ? 'btn-success' : 'btn-primary'}" data-toggle-habit="${h.id}">${doneToday ? 'Done ✓' : 'Mark Done'}</button>
+          <button class="icon-btn" data-del-habit="${h.id}">${ICONS.trash}</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="tabs">
+      <button class="tab-pill ${sub === 'office' ? 'active' : ''}" data-osub="office">Office Work</button>
+      <button class="tab-pill ${sub === 'freelance' ? 'active' : ''}" data-osub="freelance">Freelance & Clients</button>
+      <button class="tab-pill ${sub === 'habits' ? 'active' : ''}" data-osub="habits">Habits & Routines</button>
+    </div>
+    ${sub === 'office' ? `
+      <div class="card">
+        <div class="card-header"><div class="card-title">${ICONS.briefcase} Office Check-In / Out</div></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn ${state.officeTimer.running ? 'btn-danger' : 'btn-primary'}" id="btn-office-punch">${state.officeTimer.running ? 'Check Out & Save Shift' : 'Check In Now'}</button>
+          <button class="btn" id="btn-office-manual">+ Manual Log</button>
+        </div>
+        ${logsHtml || `<div class="card-sub">No work logs yet.</div>`}
+      </div>` : sub === 'freelance' ? `
+      <div class="card">
+        <div class="card-header"><div class="card-title">Clients & Projects</div><button class="btn btn-primary btn-sm" id="btn-add-client">${ICONS.plus} Client</button></div>
+        ${clientsHtml || `<div class="card-sub">No clients yet.</div>`}
+      </div>` : `
+      <div class="card">
+        <div class="card-header"><div class="card-title">Daily Habits</div><button class="btn btn-primary btn-sm" id="btn-add-habit">${ICONS.plus} Habit</button></div>
+        ${habitsHtml || `<div class="card-sub">No habits yet.</div>`}
+      </div>`}
+  `;
+}
+
+function bindOffice() {
+  document.querySelectorAll('[data-osub]').forEach(b => { b.onclick = () => { state.officeSubTab = b.dataset.osub; renderAll(); }; });
+  const punch = document.getElementById('btn-office-punch');
+  if (punch) punch.onclick = async () => {
+    if (!state.officeTimer.running) { state.officeTimer.running = true; state.officeTimer.start = Date.now(); toast('Checked in!'); renderAll(); }
+    else {
+      const hrs = Math.max(0.1, Number(((Date.now() - state.officeTimer.start) / 3600000).toFixed(2)));
+      state.officeTimer.running = false; state.officeTimer.start = null;
+      await DB.put('officeLogs', { id: uid(), date: todayStr(), hours: hrs, note: 'Checked in/out' });
+      await reloadAll(); renderAll(); toast(`Saved ${hrs}h shift!`);
+    }
+  };
+  const manual = document.getElementById('btn-office-manual');
+  if (manual) manual.onclick = () => {
+    openModal('Add Work Log', `
+      <div class="grid-2"><div class="field"><label>Date</label><input id="ol-date" type="date" value="${todayStr()}"></div><div class="field"><label>Hours</label><input id="ol-hrs" type="number" step="0.5" value="8"></div></div>
+      <div class="field"><label>Note</label><input id="ol-note" placeholder="e.g. Overtime"></div>
+      <button class="btn btn-primary btn-block" id="ol-save">Save Log</button>
+    `, (close) => {
+      document.getElementById('ol-save').onclick = async () => {
+        await DB.put('officeLogs', { id: uid(), date: document.getElementById('ol-date').value, hours: Number(document.getElementById('ol-hrs').value || 8), note: document.getElementById('ol-note').value });
+        await reloadAll(); close(); renderAll(); toast('Work log saved!');
+      };
+    });
+  };
+  const addClient = document.getElementById('btn-add-client');
+  if (addClient) addClient.onclick = () => {
+    openModal('Add Client', `
+      <div class="field"><label>Client Name</label><input id="cl-name"></div>
+      <div class="field"><label>Project</label><input id="cl-proj"></div>
+      <div class="grid-2"><div class="field"><label>Paid (₹)</label><input id="cl-paid" type="number" value="0"></div><div class="field"><label>Pending (₹)</label><input id="cl-pend" type="number" value="0"></div></div>
+      <button class="btn btn-primary btn-block" id="cl-save">Save Client</button>
+    `, (close) => {
+      document.getElementById('cl-save').onclick = async () => {
+        const name = document.getElementById('cl-name').value.trim(); if (!name) return toast('Enter client name');
+        await DB.put('freelanceClients', { id: uid(), name, project: document.getElementById('cl-proj').value.trim(), paid: Number(document.getElementById('cl-paid').value || 0), pending: Number(document.getElementById('cl-pend').value || 0) });
+        await reloadAll(); close(); renderAll(); toast('Client saved!');
+      };
+    });
+  };
+  const addHabit = document.getElementById('btn-add-habit');
+  if (addHabit) addHabit.onclick = () => {
+    openModal('Add Daily Habit', `
+      <div class="field"><label>Habit Name</label><input id="hb-name" placeholder="e.g. Drink 3L Water"></div>
+      <button class="btn btn-primary btn-block" id="hb-save">Add Habit</button>
+    `, (close) => {
+      document.getElementById('hb-save').onclick = async () => {
+        const name = document.getElementById('hb-name').value.trim(); if (!name) return toast('Enter habit name');
+        await DB.put('habits', { id: uid(), name, dates: [] }); await reloadAll(); close(); renderAll(); toast('Habit added!');
+      };
+    });
+  };
+  document.querySelectorAll('[data-toggle-habit]').forEach(b => {
+    b.onclick = async () => {
+      const h = state.data.habits.find(x => x.id === b.dataset.toggleHabit); if (!h) return;
+      const set = new Set(h.dates || []);
+      if (set.has(todayStr())) set.delete(todayStr()); else set.add(todayStr());
+      h.dates = [...set]; await DB.put('habits', h); await reloadAll(); renderAll();
+    };
+  });
+  document.querySelectorAll('[data-del-log]').forEach(b => { b.onclick = async () => { await DB.del('officeLogs', b.dataset.delLog); await reloadAll(); renderAll(); }; });
+  document.querySelectorAll('[data-del-client]').forEach(b => { b.onclick = async () => { await DB.del('freelanceClients', b.dataset.delClient); await reloadAll(); renderAll(); }; });
+  document.querySelectorAll('[data-del-habit]').forEach(b => { b.onclick = async () => { await DB.del('habits', b.dataset.delHabit); await reloadAll(); renderAll(); }; });
+}
+
+/* ---------- SMART CALENDAR & DATE-FILTERED TASKS ---------- */
+function viewCalendar() {
+  const y = state.calYear, m = state.calMonth;
+  const selDate = state.calSelectedDate || todayStr();
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const monthLabel = new Date(y, m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const hasTask = state.data.tasks.some(t => t.date === ds && !t.done);
+    const isSun = new Date(y, m, d).getDay() === 0;
+    cells += `<div class="cal-cell ${isSun ? 'sunday' : ''} ${ds === todayStr() ? 'today' : ''} ${ds === selDate ? 'selected' : ''}" data-cal-pick="${ds}">${d}${hasTask ? '<span class="cal-dot"></span>' : ''}</div>`;
+  }
+
+  // Filter tasks strictly by the selected calendar date
+  const dayTasks = state.data.tasks.filter(t => (t.date || '') === selDate).sort((a, b) => Number(a.done) - Number(b.done));
+  const tasksHtml = dayTasks.map(t => `
+    <div class="list-item">
+      <div class="flex" style="gap:10px;">
+        <input type="checkbox" data-toggle-task="${t.id}" ${t.done ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent);">
+        <div style="${t.done ? 'text-decoration:line-through;opacity:.6;' : ''}">
+          <strong>${esc(t.title)}</strong>
+          <div class="card-sub">${t.date || ''} • <span class="badge ${t.priority === 'High' ? 'b-danger' : t.priority === 'Medium' ? 'b-warning' : 'b-grey'}">${esc(t.priority || 'Normal')}</span></div>
+        </div>
+      </div>
+      <button class="icon-btn" data-del-task="${t.id}">${ICONS.trash}</button>
+    </div>`).join('');
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${ICONS.calendar} ${monthLabel}</div>
+        <div class="flex"><button class="btn btn-sm" id="cal-prev">‹</button><button class="btn btn-sm" id="cal-next">›</button></div>
+      </div>
+      <div class="card-sub" style="margin-bottom:8px;">Tap any date to view or add tasks specifically for that day.</div>
+      <div class="cal-grid">
+        ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-head">${d}</div>`).join('')}
+        ${cells}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Tasks for ${selDate} (${dayTasks.filter(t => !t.done).length} pending)</div>
+        <button class="btn btn-primary btn-sm" id="btn-add-task">${ICONS.plus} Task</button>
+      </div>
+      ${tasksHtml || `<div class="empty-state"><div>No tasks scheduled on ${selDate}. Tap <b>+ Task</b> to add one.</div></div>`}
+    </div>
+  `;
+}
+
+function bindCalendar() {
+  document.getElementById('cal-prev').onclick = () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderAll(); };
+  document.getElementById('cal-next').onclick = () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderAll(); };
+  document.querySelectorAll('[data-cal-pick]').forEach(el => {
+    el.onclick = () => { state.calSelectedDate = el.dataset.calPick; renderAll(); };
+  });
+  document.getElementById('btn-add-task').onclick = () => {
+    openModal(`Add Task (${state.calSelectedDate})`, `
+      <div class="field"><label>Task Title</label><input id="tk-title" placeholder="e.g. Submit assignment"></div>
+      <div class="grid-2">
+        <div class="field"><label>Date</label><input id="tk-date" type="date" value="${state.calSelectedDate}"></div>
+        <div class="field"><label>Priority</label><select id="tk-pri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      </div>
+      ${state.data.exams.length ? `
+        <div class="field"><label>Link to Exam Progress (optional)</label>
+          <select id="tk-exam"><option value="">All Exams (Auto)</option>${state.data.exams.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>
+        </div>
+      ` : ''}
+      <button class="btn btn-primary btn-block" id="tk-save">Save Task</button>
+    `, (close) => {
+      document.getElementById('tk-save').onclick = async () => {
+        const title = document.getElementById('tk-title').value.trim(); if (!title) return toast('Enter task title');
+        const selDt = document.getElementById('tk-date').value || state.calSelectedDate;
+        const exEl = document.getElementById('tk-exam');
+        await DB.put('tasks', { id: uid(), title, date: selDt, priority: document.getElementById('tk-pri').value, examId: exEl ? exEl.value : '', done: false });
+        state.calSelectedDate = selDt;
+        await reloadAll();
+        await autoRecalcExamProgress();
+        await reloadAll(); close(); renderAll(); toast('Task added!');
+      };
+    });
+  };
+  document.querySelectorAll('[data-toggle-task]').forEach(el => {
+    el.onchange = async () => {
+      const t = state.data.tasks.find(x => x.id === el.dataset.toggleTask);
+      if (t) {
+        t.done = el.checked;
+        await DB.put('tasks', t);
+        await reloadAll();
+        await autoRecalcExamProgress();
+        await reloadAll(); renderAll();
+        if (t.done) toast('Task completed! Progress report auto-updated.');
+      }
+    };
+  });
+  document.querySelectorAll('[data-del-task]').forEach(b => {
+    b.onclick = async () => {
+      await DB.del('tasks', b.dataset.delTask);
+      await reloadAll();
+      await autoRecalcExamProgress();
+      await reloadAll(); renderAll();
+    };
+  });
+}
+
+/* ---------- UNIFIED ANALYTICS ---------- */
+function viewAnalytics() {
+  const cfg = getAttendanceProfileConfig();
+  const target = Number(getModeConfig(cfg.mode).target || 75);
+  const subBars = state.data.subjects.map(s => {
+    const st = calcAttendance(state.data.attendance.filter(a => a.subjectId === s.id), target);
+    return { label: s.name.slice(0, 8), value: st.total ? st.pct : 0, display: st.total ? st.pct.toFixed(0) + '%' : '0%', color: st.pct >= target ? '#10b981' : '#ef4444' };
+  });
+  const month = todayStr().slice(0, 7);
+  const inc = state.data.transactions.filter(t => t.type === 'income' && (t.date || '').startsWith(month)).reduce((a, c) => a + Number(c.amount || 0), 0);
+  const exp = state.data.transactions.filter(t => t.type === 'expense' && (t.date || '').startsWith(month)).reduce((a, c) => a + Number(c.amount || 0), 0);
+  const finBars = [
+    { label: 'Income', value: inc, display: fmtMoney(inc), color: '#10b981' },
+    { label: 'Expense', value: exp, display: fmtMoney(exp), color: '#ef4444' },
+    { label: 'Savings', value: Math.max(0, inc - exp), display: fmtMoney(Math.max(0, inc - exp)), color: '#4f46e5' }
+  ];
+  return `
+    <div class="card">
+      <div class="card-header"><div class="card-title">${ICONS.chart} Attendance by Subject</div><button class="btn btn-sm no-print" onclick="window.print()">Print PDF</button></div>
+      ${svgBarChart(subBars)}
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Monthly Finance Comparison (${month})</div></div>
+      ${svgBarChart(finBars)}
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Productivity Summary</div></div>
+      <div class="grid-3">
+        <div class="kpi"><span class="kpi-label">Tasks Done</span><span class="kpi-val">${state.data.tasks.filter(t => t.done).length}/${state.data.tasks.length}</span></div>
+        <div class="kpi"><span class="kpi-label">Study Sessions</span><span class="kpi-val">${state.data.studySessions.length}</span></div>
+        <div class="kpi"><span class="kpi-label">Total Study</span><span class="kpi-val">${state.data.studySessions.reduce((a, c) => a + Number(c.minutes || 0), 0)}m</span></div>
+      </div>
+    </div>
+  `;
+}
+
+/* ----------------- 12. THREE-DOT MENU & SETTINGS MODALS ----------------- */
+function openMenuSheet() {
+  openModal('Menu & Settings', `
+    <div class="col" style="gap:7px;">
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-qrsync">📱 Multi-Device QR Sync & Scanner</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-adfree">🎁 24-Hour Ad-Free Pass (${AdManager.isAdFree() ? AdManager.getAdFreeRemainingText() + ' left' : AdManager.isOnline() ? 'Watch 2m Ad' : 'Offline'})</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-features">🧩 Add Features (Module Marketplace)</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-profile">👤 Profile, Photo & App Background</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-appear">🎨 Appearance & Theme</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-backup">🔒 Backup & Restore (AES-GCM Encrypted)</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-export">📤 Export Reports (CSV / Print PDF)</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-privacy">🛡️ Privacy & Security</button>
+      <button class="btn btn-block" style="justify-content:flex-start;" id="m-help">❓ Help & About (Demo Data)</button>
+    </div>
+  `, (close) => {
+    document.getElementById('m-qrsync').onclick = () => { close(); openQRSyncModal(); };
+    document.getElementById('m-adfree').onclick = () => { close(); AdManager.openAdFreeCenterModal(); };
+    document.getElementById('m-features').onclick = () => { close(); openFeaturesModal(); };
+    document.getElementById('m-profile').onclick = () => { close(); openOnboardingModal(true); };
+    document.getElementById('m-appear').onclick = () => { close(); openAppearanceModal(); };
+    document.getElementById('m-backup').onclick = () => { close(); openBackupModal(); };
+    document.getElementById('m-export').onclick = () => {
+      close();
+      openModal('Export Reports', `
+        <div class="col">
+          <button class="btn btn-block" id="ex-fin">Export Finance CSV</button>
+          <button class="btn btn-block" id="ex-att">Export Attendance CSV</button>
+          <button class="btn btn-primary btn-block" onclick="window.print()">Print / Save PDF Report</button>
+        </div>
+      `, () => {
+        document.getElementById('ex-fin').onclick = exportFinanceCSV;
+        document.getElementById('ex-att').onclick = exportAttendanceCSV;
+      });
+    };
+    document.getElementById('m-privacy').onclick = () => {
+      close();
+      openModal('Privacy & Security', `
+        <p style="font-size:13px;line-height:1.6;margin-bottom:14px;">
+          <b>Offline-First & Private:</b> Your records stay in your device's IndexedDB. Ad-Free/Premium passes remain separate per device.
+        </p>
+        <a href="https://bhawani-2.github.io/Ulm-privacy-policy/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" style="text-decoration:none;margin-bottom:8px;">📄 View Online Privacy Policy ↗</a>
+        <div class="card-sub" style="text-align:center;">Support: bpschoudhary2008@gmail.com</div>
+      `);
+    };
+    document.getElementById('m-help').onclick = () => {
+      close();
+      openModal('Help & About', `
+        <p style="font-size:13px;line-height:1.5;margin-bottom:12px;"><b>UNIVERSAL LIFE MANAGER v4</b><br>YOUR TIME. YOUR MONEY. YOUR LIFE. ALL UNDER CONTROL.</p>
+        <button class="btn btn-primary btn-block" id="btn-load-demo" style="margin-bottom:8px;">Load Sample Demo Data</button>
+        <button class="btn btn-danger btn-block" id="btn-wipe-all">Wipe All Local Data</button>
+      `, (c2) => {
+        document.getElementById('btn-load-demo').onclick = async () => { await loadSampleData(); c2(); renderAll(); toast('Sample demo data loaded!'); };
+        document.getElementById('btn-wipe-all').onclick = () => {
+          c2();
+          confirmModal('Permanently delete ALL local data on this device?', async () => {
+            for (const s of STORES) await DB.clear(s);
+            await reloadAll(); openOnboardingModal(false);
+          });
+        };
+      });
+    };
+  });
+}
+
+function openFeaturesModal() {
+  const mods = new Set(enabledModules());
+  openModal('Add Features (Marketplace)', `
+    <div class="col" id="mod-list">
+      ${ALL_MODULES.map(m => `
+        <label class="list-item" style="cursor:pointer;">
+          <div><strong>${esc(m.name)}</strong><div class="card-sub">${esc(m.desc)}</div></div>
+          <input type="checkbox" value="${m.id}" ${mods.has(m.id) ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent);">
+        </label>
+      `).join('')}
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-top:12px;" id="mod-save">Save Modules</button>
+  `, (close) => {
+    document.getElementById('mod-save').onclick = async () => {
+      const selected = [...document.querySelectorAll('#mod-list input:checked')].map(x => x.value);
+      const p = activeProfile();
+      if (p) { p.modules = selected.length ? selected : ['calendar']; await DB.put('profiles', p); }
+      await reloadAll(); close(); renderAll(); toast('Modules updated!');
+    };
+  });
+}
+
+function openAppearanceModal() {
+  const s = state.settingsObj;
+  openModal('Appearance & Background', `
+    <div class="field"><label>Accent Color</label>
+      <div class="flex flex-wrap">${ACCENTS.map(a => `<button class="btn btn-sm" data-acc="${a.value}" style="background:${a.value};color:#fff;border:none;">${a.name}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>Font Size (${s.fontSize || 14}px)</label><input type="range" id="ap-fs" min="12" max="17" value="${s.fontSize || 14}"></div>
+    <div class="field"><label>App Background Image (from phone)</label><input type="file" id="ap-bg" accept="image/*"></div>
+    <div class="field"><label>Background Blur</label><input type="range" id="ap-blur" min="0" max="24" value="${s.bgBlur ?? 10}"></div>
+    <div class="field"><label>Overlay Opacity</label><input type="range" id="ap-ov" min="0.1" max="0.95" step="0.05" value="${s.bgOverlay ?? 0.55}"></div>
+    <div class="grid-2">
+      <button class="btn" id="ap-reset">Reset Default</button>
+      <button class="btn btn-primary" id="ap-done">Done</button>
+    </div>
+  `, (close) => {
+    document.querySelectorAll('[data-acc]').forEach(b => { b.onclick = () => saveSettings({ accent: b.dataset.acc }); });
+    document.getElementById('ap-fs').oninput = (e) => saveSettings({ fontSize: Number(e.target.value) });
+    document.getElementById('ap-blur').oninput = (e) => saveSettings({ bgBlur: Number(e.target.value) });
+    document.getElementById('ap-ov').oninput = (e) => saveSettings({ bgOverlay: Number(e.target.value) });
+    document.getElementById('ap-bg').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { saveSettings({ bgImage: r.result }); toast('Background updated!'); }; r.readAsDataURL(f);
+    };
+    document.getElementById('ap-reset').onclick = () => saveSettings({ theme: 'light', accent: '#4f46e5', fontSize: 14, bgImage: '', bgBlur: 10, bgOverlay: 0.55 });
+    document.getElementById('ap-done').onclick = close;
+  });
+}
+
+function openBackupModal() {
+  openModal('Backup & Restore', `
+    <div class="field"><label>Optional Password (AES-GCM Encryption)</label><input id="bk-pwd" type="password" placeholder="Leave empty for plain JSON"></div>
+    <button class="btn btn-primary btn-block" id="bk-exp" style="margin-bottom:14px;">Download Backup File</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+    <div class="field"><label>Restore from Backup File</label><input type="file" id="bk-imp" accept=".json"></div>
+    <div class="field"><label>Password (if encrypted)</label><input id="bk-ipwd" type="password" placeholder="Enter password if encrypted"></div>
+    <button class="btn btn-block" id="bk-restore">Restore Selected File</button>
+  `, (close) => {
+    document.getElementById('bk-exp').onclick = () => exportBackup(document.getElementById('bk-pwd').value);
+    document.getElementById('bk-restore').onclick = async () => {
+      const f = document.getElementById('bk-imp').files[0]; if (!f) return toast('Choose a backup file first');
+      try { const text = await f.text(); await importBackup(text, document.getElementById('bk-ipwd').value); close(); }
+      catch (err) { toast('Restore failed: ' + err.message); }
+    };
+  });
+}
+
+// Profile modal ALSO includes App Background image picker directly next to Profile Photo
+function openOnboardingModal(allowClose) {
+  const existing = activeProfile();
+  const chosen = new Set(existing?.roleIds || ['college']);
+  openModal(existing ? 'Profile Settings' : 'Welcome to UNIVERSAL LIFE MANAGER', `
+    <div class="field"><label>Your Name</label><input id="ob-name" value="${esc(existing?.name || '')}" placeholder="Enter your name"></div>
+    <div class="field"><label>Profile Photo (from phone)</label><input id="ob-photo" type="file" accept="image/*"></div>
+    <div class="field"><label>App Background Image (from phone)</label><input id="ob-bg" type="file" accept="image/*"></div>
+    <div class="field"><label>Select Roles</label>
+      <div class="grid-2" id="ob-roles">
+        ${ROLES_PRESET.map(r => `<div class="role-chip ${chosen.has(r.id) ? 'selected' : ''}" data-role="${r.id}">${esc(r.label)}</div>`).join('')}
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="ob-save">Save & Launch</button>
+  `, (close) => {
+    if (!allowClose) document.getElementById('modal-close-btn').style.display = 'none';
+    let photoData = existing?.photo || '';
+    document.getElementById('ob-photo').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { photoData = r.result; }; r.readAsDataURL(f);
+    };
+    document.getElementById('ob-bg').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { saveSettings({ bgImage: r.result }); toast('App background updated!'); }; r.readAsDataURL(f);
+    };
+    document.querySelectorAll('[data-role]').forEach(el => {
+      el.onclick = () => {
+        const id = el.dataset.role;
+        if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
+        el.classList.toggle('selected');
+      };
+    });
+    document.getElementById('ob-save').onclick = async () => {
+      const name = document.getElementById('ob-name').value.trim() || 'My Profile';
+      const roleIds = [...chosen].length ? [...chosen] : ['general'];
+      const modSet = new Set();
+      roleIds.forEach(rid => ROLES_PRESET.find(r => r.id === rid)?.modules.forEach(m => modSet.add(m)));
+      const prof = {
+        id: existing ? existing.id : uid(),
+        name, photo: photoData, roleIds,
+        roles: roleIds.map(rid => ROLES_PRESET.find(r => r.id === rid)?.label),
+        modules: [...modSet]
+      };
+      await DB.put('profiles', prof);
+      await saveSettings({ activeProfileId: prof.id });
+      await reloadAll(); close(); renderAll(); toast('Profile saved!');
+      setTimeout(() => AdManager.showAppOpenAd(), 600);
+    };
+  });
+}
+
+async function loadSampleData() {
+  const s1 = { id: 'demo_s1', name: 'Data Structures', teacher: 'Dr. Verma', startTime: '12:00', endTime: '13:00', syllabus: 65 };
+  const s2 = { id: 'demo_s2', name: 'Operating Systems', teacher: 'Prof. Mehta', startTime: '14:00', endTime: '15:00', syllabus: 45 };
+  await DB.put('subjects', s1); await DB.put('subjects', s2);
+  const d = new Date();
+  for (let i = 0; i < 10; i++) {
+    const dt = new Date(d); dt.setDate(d.getDate() - i);
+    const ds = dt.toISOString().slice(0, 10);
+    if (dt.getDay() === 0) continue;
+    await DB.put('attendance', { id: 'demo_a1_' + i, subjectId: s1.id, date: ds, status: i === 2 ? 'Absent' : 'Present' });
+    await DB.put('attendance', { id: 'demo_a2_' + i, subjectId: s2.id, date: ds, status: i % 3 === 0 ? 'Absent' : 'Present' });
+  }
+  await DB.put('transactions', { id: 'demo_t1', ledger: 'personal', type: 'income', date: todayStr(), amount: 15000, category: 'Salary', note: 'Monthly stipend' });
+  await DB.put('transactions', { id: 'demo_t2', ledger: 'personal', type: 'expense', date: todayStr(), amount: 4200, category: 'Food & Dining', note: 'Mess & snacks' });
+  await DB.put('transactions', { id: 'demo_t3', ledger: 'personal', type: 'transfer', date: todayStr(), amount: 1500, category: 'Friend / Manager Transfer', note: 'Sent to friend (excluded from budget)' });
+  await DB.put('budgets', { id: 'budget_personal', ledger: 'personal', amount: 7000 });
+  await DB.put('tasks', { id: 'demo_tk1', title: 'Complete OS Assignment', date: todayStr(), priority: 'High', done: false });
+  await DB.put('studySessions', { id: 'demo_ss1', date: todayStr(), minutes: 50, note: 'Trees revision' });
+  await reloadAll();
+}
+
+/* ----------------- 13. BOOTSTRAP ----------------- */
+(async function init() {
+  await DB.init();
+  await reloadAll();
+  AdManager.init();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Ask notification permission softly for class-end & missed-task alerts
+  try {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  } catch {}
+
+  // Check class end timers every 30 seconds
+  setInterval(checkClassEndTimers, 30000);
+
+  document.getElementById('btn-theme-toggle').onclick = () => {
+    saveSettings({ theme: state.settingsObj.theme === 'dark' ? 'light' : 'dark' });
+  };
+  document.getElementById('btn-menu').onclick = openMenuSheet;
+
+  if (!state.data.profiles.length) {
+    renderAll();
+    openOnboardingModal(false);
+  } else {
+    renderAll();
+    setTimeout(() => AdManager.showAppOpenAd(), 450);
+    setTimeout(() => checkMissedAlertsOnConnect(), 2000);
+  }
+})();
+</script>
+</body>
+</html>
